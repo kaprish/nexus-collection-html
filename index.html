@@ -1355,15 +1355,13 @@ video.figu-photo{object-fit:cover}
 /* =========================================================
    NEXUS COLLECTION — NUEVO SISTEMA DE CARTA Y TRANSICIONES
 ========================================================= */
-#routeTransition{position:fixed;inset:0;z-index:30000;pointer-events:none;display:none;background:transparent}
+#routeTransition{position:fixed;inset:0;z-index:30000;pointer-events:none;display:none;background:#020207}
 #routeTransition.play{display:block}
-.route-transition-wipe{position:absolute;inset:0;background:#020207;transform:translateY(105%);z-index:1}
-#routeTransition.play .route-transition-wipe{animation:routeWipe 2.5s cubic-bezier(.77,0,.18,1) forwards}
-.route-transition-loader{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:transparent;z-index:2}
-.route-transition-loader img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 16px #7585ff88);animation:routeRuneSpin 1.4s linear infinite}
+.route-transition-wipe{display:none}
+.route-transition-loader{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:#020207;z-index:1}
+.route-transition-loader img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 16px #7585ff88);animation:routeRuneSpin .55s linear infinite}
 #routeTransition.play .route-transition-loader{animation:routeLoader 2.5s ease forwards}
-@keyframes routeWipe{0%{transform:translateY(105%)}18%{transform:translateY(0)}72%{transform:translateY(0)}100%{transform:translateY(-105%)}}
-@keyframes routeLoader{0%,16%{opacity:0}28%,68%{opacity:1}82%,100%{opacity:0}}
+@keyframes routeLoader{0%{opacity:0}6%,90%{opacity:1}100%{opacity:0}}
 @keyframes routeRuneSpin{to{transform:rotate(360deg)}}
 
 /* Frente: solo foto cuadrada + identificador + nombre. El fondo es figu.png sin filtros. */
@@ -2864,13 +2862,47 @@ const rarityClass=r=>
    CARTAS
 ========================= */
 
+const RARITY_WEIGHTS={
+  Oro:50,
+  Platino:24,
+  Esmeralda:13,
+  Diamante:8,
+  Arcoiris:3,
+  Pastel:2
+};
+
+function pickWeighted(items, weightOf){
+  const total=items.reduce((s,it)=>s+Math.max(0,weightOf(it)),0);
+  if(total<=0) return items[Math.floor(Math.random()*items.length)];
+  let roll=Math.random()*total;
+  for(const it of items){
+    roll-=Math.max(0,weightOf(it));
+    if(roll<=0) return it;
+  }
+  return items[items.length-1];
+}
+
+function pickWeightedSample(items, n, weightOf){
+  const pool=items.slice();
+  const out=[];
+  while(out.length<n && pool.length){
+    const pick=pickWeighted(pool, weightOf);
+    out.push(pick);
+    pool.splice(pool.indexOf(pick),1);
+  }
+  return out;
+}
+
 function randomCard(){
   if(forcedCard){
     const c=forcedCard;
     forcedCard=null;
     return c;
   }
-  return cards[Math.floor(Math.random()*cards.length)];
+  const rarity=pickWeighted(Object.keys(RARITY_WEIGHTS), r=>RARITY_WEIGHTS[r]||1);
+  const pool=cards.filter(c=>c.rarity===rarity);
+  if(!pool.length) return cards[Math.floor(Math.random()*cards.length)];
+  return pool[Math.floor(Math.random()*pool.length)];
 }
 
 
@@ -4267,18 +4299,18 @@ function getCardsByRarity(r){
 
 function generateKioscoOffers(){
   const rarities=Object.keys(VARIANT_PACKS);
-  const shuffled=[...rarities].sort(()=>Math.random()-0.5);
-  kioscoOffers=shuffled.slice(0,3).map(r=>({
+  const picked=pickWeightedSample(rarities,3,r=>RARITY_WEIGHTS[r]||1);
+  kioscoOffers=picked.map(r=>({
     rarity:r,
     ...VARIANT_PACKS[r]
   }));
   kioscoRefreshAt=Date.now()+60*1000; // 1 min
-  localStorage.setItem('nexus_kiosco_offers_v2',JSON.stringify({offers:kioscoOffers,until:kioscoRefreshAt}));
+  localStorage.setItem('nexus_kiosco_offers_v3',JSON.stringify({offers:kioscoOffers,until:kioscoRefreshAt}));
 }
 
 function loadKioscoOffers(){
   try{
-    const saved=JSON.parse(localStorage.getItem('nexus_kiosco_offers_v2')||'null');
+    const saved=JSON.parse(localStorage.getItem('nexus_kiosco_offers_v3')||'null');
     if(saved && saved.until>Date.now() && Array.isArray(saved.offers) && saved.offers.length===3){
       kioscoOffers=saved.offers.map(o=>{
         const base=VARIANT_PACKS[o.rarity]||{};
