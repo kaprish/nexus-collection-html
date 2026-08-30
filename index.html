@@ -1,0 +1,4521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS COLLECTION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aclonica&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+html,body{min-height:100%;width:100%}
+body{font-family:Arial,Helvetica,sans-serif;background:#030305;color:#fff;overflow-x:hidden}
+@supports (height:100dvh){
+  html,body{min-height:100dvh}
+}
+button,input{font:inherit}button{cursor:pointer;color:inherit}
+input,textarea{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}
+img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+img::selection{background:transparent}
+
+#stars{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:starMove linear infinite}
+@keyframes starMove{from{transform:translateY(-10vh)}to{transform:translateY(110vh)}}
+
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#111832 0,#070913 40%,#010102 100%);transition:transform 1.15s cubic-bezier(.2,.8,.2,1),opacity 1.15s ease}
+#intro.ready{cursor:pointer}
+#intro.zoom{transform:scale(3.2);opacity:0}
+.intro-rune{position:absolute;width:min(420px,75vw);height:auto;opacity:.08;pointer-events:none;z-index:0;filter:drop-shadow(0 0 15px rgba(101,119,255,.3))}
+.intro-title{position:relative;z-index:1;font-size:clamp(55px,13vw,135px);font-weight:900;letter-spacing:12px;background:linear-gradient(90deg,#fff,#9cabff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 45px #6478ff4d}
+.intro-subtitle-glitch{position:relative;z-index:1;margin-top:12px;font-family:monospace;font-size:14px;font-weight:700;letter-spacing:4px;color:#7affc1;text-shadow:0 0 10px rgba(122,255,193,.5)}
+.loading-container{position:relative;z-index:1;width:min(430px,72vw);margin-top:40px}
+.loading-bar{height:5px;overflow:hidden;border-radius:20px;background:#ffffff1f}
+.loading-progress{width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#6577ff,#a36cff,#6577ff);box-shadow:0 0 18px #6470ffc7}
+.intro-subtitle{position:relative;z-index:1;margin-top:27px;opacity:0;color:#999;font-size:11px;letter-spacing:3px;text-align:center}
+.intro-subtitle.visible{opacity:1;animation:introPulse 2s infinite}
+@keyframes introPulse{50%{opacity:.35}}
+
+#app{display:none;position:relative;z-index:2;min-height:100vh}
+@supports (height:100dvh){
+  #app{min-height:100dvh}
+}
+.page{display:none;min-height:100vh;padding:22px}
+@supports (height:100dvh){
+  .page{min-height:100dvh}
+}
+.page.active{display:block}
+
+#loginPage{min-height:100vh;align-items:center;justify-content:center;background:radial-gradient(circle at center,#505ab21f,transparent 50%)}
+@supports (height:100dvh){
+  #loginPage{min-height:100dvh}
+}
+#loginPage.active{display:flex!important}
+
+.login-container{width:min(700px,94vw);padding:35px;border:1px solid #2c2c34;border-radius:28px;background:#0a0a0fc7;backdrop-filter:blur(18px);box-shadow:0 30px 80px #0008;text-align:center}
+.login-title{font-size:34px;font-weight:900;letter-spacing:5px}
+.login-subtitle{margin-top:10px;color:#777;font-size:11px;letter-spacing:2px}
+.login-input{width:100%;margin-top:28px;padding:15px 17px;border:1px solid #303038;border-radius:14px;outline:0;background:#ffffff0a;color:#fff;font-size:15px}
+.login-input:focus{border-color:#6577ff}
+.user-list{margin-top:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.user-option{display:flex;align-items:center;gap:9px;width:calc(33.333% - 6px);min-width:0;padding:9px;border:1px solid #25252b;border-radius:14px;background:#ffffff06;text-align:left;transition:.2s}
+.user-option:hover{background:#ffffff14;border-color:#50505a;transform:translateY(-2px)}
+.user-avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;object-fit:cover;background:#17171e;border:1px solid #444}
+.user-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
+
+/* PERFIL */
+.profile-wrapper{position:fixed;top:14px;right:16px;z-index:500;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.profile-wrapper.hidden{display:none}
+.profile{display:flex;align-items:center;gap:9px;padding:7px 9px 7px 12px;border:1px solid #303038;border-radius:25px;background:#09090dcc;backdrop-filter:blur(15px);box-shadow:0 10px 35px #0005}
+.profile-info{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;line-height:1.05}
+.profile-name{font-size:13px;font-weight:900}
+.profile-status{font-size:8px;font-weight:900;letter-spacing:1.5px;background:linear-gradient(90deg,#5e7cff,#ca69ff,#6cdeff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.profile-avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;border:1px solid #555;background:#16161d}
+.sound-control{display:flex;align-items:center;gap:5px}
+.sound-label{min-width:20px;color:#777;font-size:8px;font-weight:900;letter-spacing:1px}
+.logout-button,.sound-button{width:34px;height:34px;border:1px solid #333;border-radius:11px;background:#ffffff0a;color:#aaa;font-size:18px;transition:.2s;padding:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.logout-button:hover,.sound-button:hover{color:#fff;background:#ffffff19}
+.sound-button.on{color:#7affc1;text-shadow:0 0 10px #7affc1;border-color:#7affc155}
+.sound-button img,.logout-button img{width:20px;height:20px;object-fit:contain;display:block;pointer-events:none}
+.dust-badge{width:150px;padding:6px 10px;border:1px solid #a265ff55;border-radius:12px;background:#130922cc;backdrop-filter:blur(10px);font-size:10px;font-weight:900;letter-spacing:1px;color:#7affc1;box-shadow:0 4px 15px #7a50ff22;text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1.15}.dust-label{font-size:7px;letter-spacing:2px;color:#777}.dust-value{font-size:12px;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;gap:4px}.dust-name{font-size:6px;letter-spacing:1.5px;color:#9b8ab5;margin-top:3px}
+.deco-icon{width:16px;height:16px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none}
+.deco-icon-sm{width:14px;height:14px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none}
+.deco-icon-lg{width:22px;height:22px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none}
+.dust-icon{width:18px;height:18px;object-fit:contain;display:inline-block;vertical-align:middle;pointer-events:none}
+.streak-icon{width:14px;height:14px;object-fit:contain;display:inline-block;vertical-align:-2px;pointer-events:none;margin-left:2px}
+.mission-icon img{width:22px;height:22px;object-fit:contain;display:block;pointer-events:none}
+.mini-player-btn img,.playlist-btn img{width:16px;height:16px;object-fit:contain;display:block;pointer-events:none;margin:auto}
+.playlist-play img{width:20px;height:20px}
+.mini-player-vol-icon img{width:14px;height:14px;object-fit:contain;display:block;pointer-events:none}
+.market-dice{width:12px;height:12px;object-fit:contain;vertical-align:-1px;display:inline-block;pointer-events:none;margin-right:3px}
+
+/* LOBBY */
+#lobby{padding-top:58px;padding-bottom:12px;background:radial-gradient(circle at 50% 15%,#4b55b422,transparent 38%)}
+.logo-small{text-align:center;padding-top:2px}
+.logo-small h1{font-size:clamp(36px,7.5vw,72px);font-weight:900;letter-spacing:8px;background:linear-gradient(90deg,#fff,#9babff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-small p{margin-top:3px;color:#777;letter-spacing:4px;font-size:11px}
+.lobby-profile-line{margin-top:5px;color:#777;font-size:10px;letter-spacing:2px}
+.lobby-profile-line strong{color:#fff}
+.lobby-stats{width:min(700px,94vw);margin:8px auto 4px;padding:10px 14px;border:1px solid #28282d;border-radius:16px;background:#ffffff09;text-align:center}
+.collection-count{font-size:15px;font-weight:800}
+.progress-track{height:4px;margin-top:7px;border-radius:20px;overflow:hidden;background:#ffffff14}
+.progress-fill{width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#6577ff,#a36cff,#6cdeff);transition:.5s}
+
+/* FAVORITA DEBAJO DEL SALDO */
+.favorite-lobby{
+  display:none;
+  width:150px;
+  margin-top:12px;
+  text-align:center;
+  align-self:flex-end;
+}
+.favorite-lobby.visible{display:block}
+.favorite-title{
+  margin-bottom:16px;
+  color:#777;
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.favorite-card-wrap{
+  display:flex;
+  justify-content:center;
+  perspective:1000px;
+  margin-top:6px;
+}
+.favorite-card-wrap .card{
+  width:112px;
+  min-height:168px;
+  padding:6px;
+  border-radius:13px;
+  transform-origin:center;
+  animation:favoriteHolo 3.5s ease-in-out infinite;
+}
+.favorite-card-wrap .card .card-image{border-radius:9px}
+.favorite-card-wrap .card .card-number{margin-top:4px;font-size:6px}
+.favorite-card-wrap .card .card-name{margin-top:2px;font-size:10px}
+.favorite-card-wrap .card .card-rarity{margin-top:2px;font-size:6px}
+.favorite-card-wrap .card .card-amount{top:7px;right:7px;padding:2px 4px;font-size:6px}
+.favorite-card-wrap .card .favorite-button{top:6px;left:6px;width:17px;height:17px;line-height:15px;font-size:9px}
+@keyframes favoriteHolo{
+  0%,100%{transform:perspective(1000px) rotateY(-30deg) rotateX(4deg)}
+  50%{transform:perspective(1000px) rotateY(30deg) rotateX(-4deg)}
+}
+.favorite-card-wrap .card::after{
+  opacity:1!important;
+  --holo-x:50%;
+  --holo-y:50%;
+  animation:holoSweep 2.8s linear infinite;
+}
+@keyframes holoSweep{
+  0%{transform:translate(-100%,-30%) rotate(25deg)}
+  100%{transform:translate(100%,30%) rotate(25deg)}
+}
+
+.lobby-actions{width:min(700px,94vw);margin:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lobby-button{min-height:72px;border:1px solid #303038;border-radius:18px;background:linear-gradient(145deg,#16161d,#09090d);font-size:15px;font-weight:900;transition:.25s}
+.lobby-button:hover{transform:translateY(-3px);border-color:#666}
+.cooldown{width:min(700px,94vw);margin:4px auto 0;text-align:center}
+.cooldown-number{font-size:36px;font-weight:900}
+.cooldown-label{margin-top:2px;color:#777;font-size:8px;letter-spacing:3px}
+#cooldownText{display:none}
+.open-pack-button{display:none;width:100%;padding:14px 24px;border:0;border-radius:14px;color:#fff;font-size:16px;font-weight:900;background:linear-gradient(90deg,#5d70ff,#925dff);box-shadow:0 0 28px #645aff4d;transition:.2s}
+.open-pack-button:hover{transform:translateY(-2px)}
+
+/* MINI REPRODUCTOR (debajo de ABRÍ EL SOBRE) — estilo Spotify */
+.mini-player{width:min(700px,94vw);margin:12px auto 0;padding:9px 11px;border:1px solid #303038;border-radius:18px;background:linear-gradient(145deg,#101017f2,#09090eea);box-shadow:0 10px 30px #0006;backdrop-filter:blur(12px);display:none}
+.mini-player.has-song{display:block}
+.mini-player-top{display:flex;align-items:center;gap:10px}
+.mini-player-cover-wrap{position:relative;flex-shrink:0}
+.mini-player-cover{width:46px;height:46px;display:block;flex-shrink:0;border-radius:11px;object-fit:cover;background:#1b1b22;border:1px solid #333;box-shadow:0 5px 16px #0007}
+.mini-player-playing-dot{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#7affc1;border:2px solid #0d0d14;opacity:0;box-shadow:0 0 10px #7affc1}
+.mini-player.playing .mini-player-playing-dot{opacity:1}
+.mini-player-info{flex:1;min-width:0;text-align:left}
+.mini-player-title{display:block;width:100%;background:none;border:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:900;letter-spacing:.3px;color:#fff;text-align:left}
+.mini-player-title:hover{color:#a8b4ff}
+.mini-player-meta{display:flex;align-items:center;gap:7px;margin-top:3px;min-width:0}
+.mini-player-added{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
+.mini-player-added-avatar{width:14px;height:14px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#1b1b22;border:1px solid #444}
+.mini-player-added span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:700;color:#888;letter-spacing:.3px}
+.mini-player-eq{display:flex;align-items:flex-end;gap:2px;height:11px;flex-shrink:0;opacity:.25}
+.mini-player-eq i{display:block;width:2px;height:4px;border-radius:3px;background:#7affc1}
+.mini-player.playing .mini-player-eq{opacity:1}
+.mini-player.playing .mini-player-eq i:nth-child(1){animation:miniEq .65s ease-in-out infinite alternate}
+.mini-player.playing .mini-player-eq i:nth-child(2){animation:miniEq .42s ease-in-out .08s infinite alternate}
+.mini-player.playing .mini-player-eq i:nth-child(3){animation:miniEq .58s ease-in-out .16s infinite alternate}
+@keyframes miniEq{from{height:3px}to{height:11px}}
+.mini-player-controls{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.mini-player-btn{width:30px;height:30px;border:1px solid #333;border-radius:9px;background:#ffffff0a;color:#aaa;font-size:12px;transition:.2s;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.mini-player-btn:hover{color:#fff;background:#ffffff19;transform:translateY(-1px)}
+.mini-player-play{border:0;background:#ffffff0a}
+.mini-player-play:hover{background:#ffffff19}
+
+.mini-player-progress-row{display:flex;align-items:center;gap:7px;margin-top:8px}
+.mini-player-time{min-width:31px;color:#666;font-size:7px;font-variant-numeric:tabular-nums;text-align:center}
+.mini-player-progress{height:5px;flex:1;border-radius:20px;background:#ffffff14;cursor:pointer;overflow:hidden;position:relative}
+.mini-player-progress:hover{height:7px}
+.mini-player-progress-fill{width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#6577ff,#a36cff,#6cdeff);transition:width .08s linear}
+.mini-player-bottom{display:flex;align-items:center;justify-content:flex-end;margin-top:6px}
+.mini-player-volume-row{display:flex;align-items:center;gap:7px;width:125px}
+.mini-player-vol-icon{font-size:10px;color:#777;flex-shrink:0}
+.mini-player-volume{width:100%;accent-color:#925dff;height:12px}
+@media(max-width:500px){
+  .mini-player{padding:8px 9px;border-radius:15px}
+  .mini-player-cover{width:40px;height:40px;border-radius:9px}
+  .mini-player-controls{gap:3px}
+  .mini-player-btn{width:28px;height:28px;font-size:11px}
+  .mini-player-volume-row{width:105px}
+}
+
+.topbar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;margin-bottom:30px}
+.home-button{width:48px;height:48px;border:1px solid #333;border-radius:14px;background:#ffffff0d;font-size:27px;transition:.2s;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}.home-button img{width:26px;height:26px;object-fit:contain;display:block;pointer-events:none}
+.home-button:hover{background:#ffffff1f;transform:scale(1.05)}
+.page-title{text-align:center;font-size:26px;font-weight:900}
+
+/* SOBRE = imagen nexuspack.jpg */
+#packPage{padding-top:95px;text-align:center}
+.pack-area{
+  min-height:70vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:18px;
+}
+.pack-wrapper{
+  position:relative;
+  width:min(240px,72vw);
+  cursor:pointer;
+  user-select:none;
+  touch-action:manipulation;
+  filter:drop-shadow(0 24px 28px rgba(0,0,0,.55));
+  transition:transform .22s cubic-bezier(.2,.85,.25,1),filter .22s ease;
+  line-height:0;
+}
+.pack-glow{
+  position:absolute;
+  inset:-60px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(169,131,255,.55) 0%,rgba(104,96,255,.25) 32%,rgba(74,88,220,.08) 55%,transparent 74%);
+  opacity:0;
+  transform:scale(.78);
+  transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+  z-index:0;
+}
+.pack-image{
+  position:relative;
+  z-index:2;
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:10px;
+  transition:transform .22s cubic-bezier(.2,.85,.25,1),filter .25s ease;
+  transform-origin:center center;
+  pointer-events:none;
+  -webkit-user-drag:none;
+}
+.pack-hint{
+  margin:0;
+  color:rgba(200,210,255,.85);
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:3px;
+  text-align:center;
+  animation:packHintBlink 1.6s ease-in-out infinite;
+  pointer-events:none;
+  user-select:none;
+}
+.pack-hint.hidden{
+  opacity:0;
+  animation:none;
+}
+@keyframes packHintBlink{
+  0%,100%{opacity:.35}
+  50%{opacity:1}
+}
+.pack-wrapper.step-1 .pack-image{transform:scale(1.04)}
+.pack-wrapper.step-1 .pack-glow{opacity:.2;transform:scale(.9)}
+.pack-wrapper.step-2 .pack-image{transform:scale(1.09);filter:brightness(1.08)}
+.pack-wrapper.step-2 .pack-glow{opacity:.45;transform:scale(1.05)}
+.pack-wrapper.finalizing .pack-glow{opacity:1;transform:scale(1.45)}
+.pack-wrapper.finalizing .pack-image{transform:scale(1.12);filter:brightness(1.25) saturate(1.08)}
+.pack-wrapper.finalizing + .pack-hint,
+.pack-hint.hidden{opacity:0;animation:none}
+
+#packFlash{
+  position:fixed;
+  inset:0;
+  z-index:7000;
+  pointer-events:none;
+  opacity:0;
+  background:
+    radial-gradient(circle at center,rgba(255,255,255,1) 0%,rgba(242,237,255,.94) 20%,rgba(163,143,255,.62) 43%,rgba(90,82,255,.18) 67%,transparent 82%),
+    #fff;
+  mix-blend-mode:screen;
+}
+#packFlash.active{animation:packFlashAnim .9s ease-out forwards}
+@keyframes packFlashAnim{
+  0%{opacity:0}
+  22%{opacity:.12}
+  42%{opacity:.72}
+  54%{opacity:1}
+  67%{opacity:.55}
+  100%{opacity:0}
+}
+
+/* REVEAL */
+#revealPage{position:fixed;inset:0;z-index:8000;padding:0;background:radial-gradient(circle,#10101a,#020204 75%);text-align:center}
+.reveal-content{width:100%;height:100vh;display:flex;justify-content:center;align-items:center;flex-direction:column;position:relative}
+@supports (height:100dvh){
+  .reveal-content{height:100dvh}
+}
+.return-message{position:absolute;top:22px;left:50%;width:90%;transform:translateX(-50%);color:#aaa;font-size:11px;letter-spacing:3px;opacity:0;pointer-events:none}
+.return-message.visible{opacity:1;animation:returnPulse 1.8s infinite}
+@keyframes returnPulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+.rarity-oro{background:linear-gradient(90deg,#c18a19,#ffe58a,#c18a19);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rarity-platino{background:linear-gradient(90deg,#244d85,#76a8ee,#244d85);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rarity-esmeralda{background:linear-gradient(90deg,#1eaa69,#7affc1,#1eaa69);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rarity-diamante{background:linear-gradient(90deg,#42afe8,#d4f7ff,#42afe8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rarity-arcoiris{background:linear-gradient(90deg,#ff5050,#ffd34e,#61ff9b,#62dfff,#b76cff,#ff68c7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rarity-pastel{background:linear-gradient(90deg,#ffb8c8,#ffe5aa,#baffd2,#b9eaff,#d8baff,#ffb9dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* CARTAS */
+.card{
+  width:265px;min-height:395px;padding:13px;position:relative;
+  border:2px solid #555;border-radius:23px;background:#101014;
+  box-shadow:0 25px 60px #0009;transform-style:preserve-3d;
+  transition:transform .05s linear;overflow:hidden;
+}
+.card::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.3) 40%,rgba(255,255,255,.6) 50%,rgba(255,255,255,.3) 60%,transparent 80%);transform:translate(var(--holo-x,-100%),var(--holo-y,-100%)) rotate(25deg);pointer-events:none;opacity:var(--holo-opacity,0);transition:opacity .2s;z-index:10;mix-blend-mode:color-dodge}
+.card.reveal-card{animation:cardReveal .9s cubic-bezier(.15,1.4,.35,1)}
+@keyframes cardReveal{from{opacity:0;transform:scale(.25) rotateY(90deg)}55%{transform:scale(1.08) rotateY(-8deg)}to{opacity:1;transform:scale(1) rotateY(0)}}
+.card-image{width:100%;aspect-ratio:4/5;display:block;object-fit:cover;border-radius:16px;background:#1b1b22;pointer-events:none;position:relative;z-index:1}
+.card-number,.card-name,.card-rarity{position:relative;z-index:2}
+.card-number{margin-top:11px;color:#999;font-size:13px;font-weight:700}
+.card-name{margin-top:5px;font-size:24px;font-weight:900}
+.card-rarity{margin-top:6px;font-size:14px;font-weight:900}
+.card-amount{position:absolute;top:19px;right:19px;padding:6px 9px;border-radius:10px;background:#000b;font-size:12px;font-weight:900;z-index:11}
+.action-button{margin-top:14px;padding:12px 20px;border:1px solid #444;border-radius:13px;background:#ffffff0f;font-size:12px;font-weight:900;position:relative;z-index:12}
+.action-button:hover{background:#ffffff24}
+
+/* NUEVO BADGE */
+.card-new-badge{
+  position:absolute;
+  top:14px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:5px 13px;
+  border-radius:20px;
+  background:linear-gradient(90deg,#ff5b5b,#ffd34e);
+  color:#1a1200;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1.5px;
+  z-index:16;
+  box-shadow:0 0 16px #ffd34e88;
+  animation:newBadgePop .5s cubic-bezier(.15,1.4,.35,1),newBadgePulse 1.4s ease-in-out .5s infinite;
+}
+@keyframes newBadgePop{
+  from{opacity:0;transform:translateX(-50%) scale(.4)}
+  to{opacity:1;transform:translateX(-50%) scale(1)}
+}
+@keyframes newBadgePulse{
+  0%,100%{box-shadow:0 0 16px #ffd34e88}
+  50%{box-shadow:0 0 24px #ffd34ecc}
+}
+
+/* FAVORITO */
+.favorite-button{
+  position:absolute;
+  top:17px;
+  left:17px;
+  width:31px;
+  height:31px;
+  border:1px solid #555;
+  border-radius:50%;
+  background:#000b;
+  color:#777;
+  z-index:20;
+  font-size:16px;
+  line-height:29px;
+  padding:0;
+}
+.favorite-button:hover{color:#fff;border-color:#aaa}
+.favorite-button.active{
+  color:#ffe27a;
+  border-color:#ffe27a;
+  box-shadow:0 0 14px #ffe27a55;
+  text-shadow:0 0 10px #ffe27a;
+}
+.card.favorite{
+  box-shadow:0 0 0 2px #ffe27a66,0 0 30px #ffe27a33,0 25px 60px #0009;
+}
+
+/* Arcoíris / Pastel: sin efecto “TV rota”; solo el reveal normal de carta */
+.card.epic-holo{
+  animation:cardReveal .9s cubic-bezier(.15,1.4,.35,1);
+}
+
+/* ÁLBUM */
+.album-tabs{max-width:1000px;margin:0 auto 16px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.tab{padding:10px 15px;border:1px solid #333;border-radius:12px;background:#111116;color:#888;font-size:12px;font-weight:900}
+.tab.active,.tab:hover{color:#fff;border-color:#777;background:#ffffff14}
+.album-grid{width:min(1150px,100%);margin:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:18px}
+.album-card{width:180px;min-height:290px;padding:10px;border-radius:18px;position:relative;transition:.25s;cursor:pointer}
+.album-card:hover{transform:translateY(-4px)}
+.locked{filter:brightness(.12) grayscale(1);cursor:default}
+.locked::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:55px;font-weight:900}
+
+.album-bulk-actions{width:min(1150px,100%);margin:26px auto 0;text-align:center}
+.bulk-recycle-btn{padding:13px 24px;border:1px solid #ff5050;border-radius:14px;background:#ff505022;color:#ff8888;font-weight:900;font-size:12px;letter-spacing:1px;transition:.2s}
+.bulk-recycle-btn:hover:not(:disabled){background:#ff5050;color:#fff;box-shadow:0 0 20px #ff505066}
+.bulk-recycle-btn:disabled{opacity:.3;border-color:#444;color:#777;cursor:not-allowed}
+
+.market-header{width:min(850px,94vw);margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;background:#110f1a;padding:15px 20px;border:1px solid #2b2240;border-radius:18px}
+.market-timer{font-size:13px;font-weight:900;color:#aaa}
+.market-timer strong{color:#7affc1}
+.refresh-btn{padding:9px 15px;border:1px solid #915dff;border-radius:12px;background:#915dff22;color:#fff;font-size:12px;font-weight:900;transition:.2s}
+.refresh-btn:hover{background:#915dff;box-shadow:0 0 15px #915dff66}
+.market-grid{width:min(850px,94vw);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.market-pack-card{padding:20px;border:1px solid #282830;border-radius:20px;background:#0d0d12;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:260px;transition:.25s}
+.market-pack-card:hover{transform:translateY(-4px);border-color:#555}
+.market-pack-title{font-weight:900;font-size:16px;margin-top:10px}
+.market-pack-desc{font-size:11px;color:#777;margin-top:6px}
+.market-pack-odds{margin-top:6px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#666}
+.trade-btn{width:100%;margin-top:15px;padding:12px;border:1px solid #6577ff;border-radius:12px;background:#6577ff22;color:#fff;font-weight:900;font-size:12px;transition:.2s}
+.trade-btn:hover:not(:disabled){background:#6577ff}
+.trade-btn:disabled{opacity:.3;border-color:#444;cursor:not-allowed}
+
+/* HIGHLIGHT */
+#albumHighlight{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:20px;background:#000de;backdrop-filter:blur(5px)}
+#albumHighlight.active{display:flex}
+.highlight-container{display:flex;flex-direction:column;align-items:center;gap:12px}
+.highlight-card{position:relative;animation:highlightZoom .7s cubic-bezier(.15,1.4,.35,1)}
+@keyframes highlightZoom{from{opacity:0;transform:scale(.45)}60%{transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
+#highlightActions{display:flex;flex-direction:column;align-items:center;gap:10px}
+.recycle-btn{padding:12px 20px;border:1px solid #ff5050;border-radius:14px;background:#ff505022;color:#ff8888;font-weight:900;font-size:12px;transition:.2s}
+.recycle-btn:hover{background:#ff5050;color:#fff;box-shadow:0 0 20px #ff505066}
+.highlight-info{text-align:center;color:#aaa;font-size:11px;letter-spacing:2px}
+
+/* LOGROS — PANTALLA INDEPENDIENTE, SIN CARGAR EL INICIO */
+.achievements-box{width:min(700px,94vw);margin:0 auto;padding:12px 18px;border:1px solid #28282d;border-radius:20px;background:#ffffff06}
+.achievements-box .mission{padding:15px 0}
+.achievements-box .mission-name{font-size:12px}
+.achievements-box .mission-desc{margin-top:3px;color:#777;font-size:10px}
+
+/* HISTORIAL */
+#historyPage{padding-top:95px;background:radial-gradient(circle at 50% 0%,#4650aa17,transparent 35%)}
+.history-summary{
+  width:min(700px,94vw);margin:0 auto 14px;padding:12px 16px;
+  border:1px solid #28282d;border-radius:16px;background:#ffffff08;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;
+  font-size:11px;font-weight:800;letter-spacing:1px;color:#aaa;
+}
+.history-summary strong{color:#fff}
+.history-list{width:min(700px,94vw);margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.history-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #28282d;border-radius:14px;background:#ffffff06}
+.history-item img{width:42px;height:52px;object-fit:cover;border-radius:8px;background:#1b1b22}
+.history-item-info{flex:1;min-width:0}
+.history-item-name{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item-rarity{font-size:11px;font-weight:700;margin-top:2px}
+.history-item-meta{margin-top:4px;font-size:10px;color:#777;display:flex;flex-wrap:wrap;gap:6px 10px}
+.history-badge{
+  display:inline-block;padding:2px 7px;border-radius:8px;font-size:9px;font-weight:900;letter-spacing:.5px;
+}
+.history-badge.new{background:#ffe58a33;color:#ffe58a}
+.history-badge.dup{background:#ffffff12;color:#999}
+.history-badge.src{background:#6577ff22;color:#a8b4ff}
+.history-empty{text-align:center;color:#666;font-size:13px;padding:40px 20px;letter-spacing:1px}
+
+/* ÁLBUM — página única dividida en dos mitades (4 izq / 4 der), cartas tipo cromo */
+#albumPage{padding-top:88px;background:radial-gradient(circle at 50% 0%,#4b55b422,transparent 38%)}
+.book-stage{
+  width:min(920px,100%);
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:0 4px 8px;
+}
+.book-nav{
+  flex:0 0 42px;
+  height:42px;
+  border:1px solid #303038;
+  border-radius:12px;
+  background:#ffffff0d;
+  color:#aaa;
+  font-size:28px;
+  line-height:1;
+  transition:.2s;
+}
+.book-nav:hover:not(:disabled){background:#ffffff1f;color:#fff}
+.book-nav:disabled{opacity:.25;cursor:not-allowed}
+.book-page{
+  flex:1;
+  max-width:720px;
+  border:1px solid #28282d;
+  border-radius:20px;
+  background:#0d0d12;
+  box-shadow:0 12px 40px #0007;
+  color:#fff;
+  position:relative;
+}
+.book-page-inner{padding:16px 18px 14px;display:flex;flex-direction:column}
+.book-page-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:14px;padding-bottom:8px;
+  border-bottom:1px solid #28282d;
+  font-size:11px;font-weight:900;letter-spacing:2px;color:#888;
+}
+.book-page-footer{
+  margin-top:14px;padding-top:10px;text-align:center;
+  font-size:8px;font-weight:900;letter-spacing:2px;color:#666;opacity:.75;
+}
+.book-spread{
+  display:flex;
+  align-items:stretch;
+  gap:14px;
+}
+.book-side{
+  flex:1;
+  min-width:0;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  align-content:start;
+  justify-items:center;
+}
+.book-spine{
+  flex:0 0 1px;
+  align-self:stretch;
+  background:linear-gradient(#28282d,#4a4a54,#28282d);
+  border-radius:1px;
+}
+.book-side .card{
+  width:100%;
+  max-width:110px;
+  min-height:0;
+  padding:6px;
+  border-radius:12px;
+}
+.book-side .card-image{border-radius:8px}
+.book-side .card-number{margin-top:5px;font-size:7px}
+.book-side .card-name{margin-top:2px;font-size:10px}
+.book-side .card-rarity{display:none}
+.book-side .card-amount{top:6px;right:6px;padding:2px 5px;font-size:7px}
+.book-side .favorite-button{top:5px;left:5px;width:16px;height:16px;line-height:14px;font-size:8px}
+.book-side .locked{filter:brightness(.12) grayscale(1)}
+.book-side .locked::after{font-size:24px}
+
+
+
+/* FAVORITO — misma posición en álbum y carta abierta */
+#revealPage .figu-card .favorite-button,
+#albumHighlight .figu-card .favorite-button,
+#card360Viewer .figu-card .favorite-button{
+  right:6% !important;
+  left:auto !important;
+  top:4% !important;
+}
+
+/* ALBUM MUSICAL */
+#playlistPage{padding-top:88px;background:radial-gradient(circle at 50% 0%,#7a4dff22,transparent 38%)}
+.music-book-stage{width:min(920px,100%);margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 4px 8px}
+.music-book-nav{flex:0 0 42px;height:42px;border:1px solid #303038;border-radius:12px;background:#ffffff0d;color:#aaa;font-size:28px;line-height:1;transition:.2s}
+.music-book-nav:hover:not(:disabled){background:#ffffff1f;color:#fff}
+.music-book-nav:disabled{opacity:.25;cursor:not-allowed}
+.music-book-page{flex:1;max-width:720px;border:1px solid #28282d;border-radius:20px;background:#0d0d12;box-shadow:0 12px 40px #0007;color:#fff;position:relative}
+.music-book-inner{padding:16px 18px 14px;display:flex;flex-direction:column}
+.music-book-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #28282d;font-size:11px;font-weight:900;letter-spacing:2px;color:#888}
+.music-book-spread{display:flex;align-items:stretch;gap:14px}
+.music-book-side{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start;justify-items:center}
+.music-book-spine{flex:0 0 1px;align-self:stretch;background:linear-gradient(#28282d,#4a4a54,#28282d);border-radius:1px}
+.music-card{width:100%;max-width:145px;padding:7px;border:1px solid #282830;border-radius:14px;background:#ffffff06;color:#fff;text-align:center;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.music-card:hover{transform:translateY(-2px);background:#ffffff0c;border-color:#555}
+.music-card.active{border-color:#8d72ff;background:#8d72ff18;box-shadow:0 0 22px #8d72ff22}
+.music-card-cover{width:100%;aspect-ratio:1/1;display:block;object-fit:cover;border-radius:10px;background:#17171e;border:1px solid #333}
+.music-card-number{margin-top:6px;font-size:7px;color:#666;font-weight:900;letter-spacing:1px}
+.music-card-name{margin-top:3px;font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-card-artist{margin-top:3px;font-size:7px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-card-playing{position:absolute;top:11px;right:11px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#8d72ff;color:#fff;font-size:8px;box-shadow:0 0 12px #8d72ff88}.music-book-page{overflow:hidden;isolation:isolate}.music-book-page::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 0%,#8d72ff12,transparent 32%),radial-gradient(circle at 80% 100%,#ffffff06,transparent 35%);pointer-events:none}.music-book-header span:last-child{padding:4px 8px;border:1px solid #292930;border-radius:999px;background:#ffffff06;color:#666;font-size:8px}.music-card::after{content:'';position:absolute;inset:0;border-radius:14px;background:linear-gradient(135deg,#ffffff08,transparent 30%,transparent 70%,#8d72ff08);pointer-events:none;opacity:0;transition:.2s}.music-card:hover::after,.music-card.active::after{opacity:1}.music-card-cover{box-shadow:0 7px 18px #0008;transition:.25s}.music-card:hover .music-card-cover{transform:scale(1.02)}.music-card.active .music-card-cover{box-shadow:0 0 0 1px #8d72ff55,0 8px 22px #8d72ff22}.music-card-playing{animation:musicPulse 1.4s ease-in-out infinite}.music-card-playing::before{content:'';position:absolute;inset:-4px;border:1px solid #8d72ff66;border-radius:50%;animation:musicRing 1.4s ease-out infinite}.music-card-duration{margin-top:4px;font-size:7px;color:#555;font-variant-numeric:tabular-nums}.music-book-footer{display:flex;justify-content:center;gap:8px;align-items:center}.music-book-footer::before,.music-book-footer::after{content:'';width:28px;height:1px;background:#292930}.music-now{position:relative;overflow:hidden;box-shadow:0 10px 30px #0006}.music-now::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#8d72ff0a,transparent 45%,#ffffff03);pointer-events:none}.music-now-cover{box-shadow:0 5px 15px #0008}.playlist-play{box-shadow:0 0 20px #6577ff22,0 5px 14px #0005}.music-book-spread.page-turn{animation:musicPageTurn .28s ease}@keyframes musicPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes musicRing{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.65);opacity:0}}@keyframes musicPageTurn{0%{opacity:.35;transform:scale(.985)}100%{opacity:1;transform:scale(1)}}
+.music-book-footer{margin-top:14px;padding-top:10px;text-align:center;font-size:8px;font-weight:900;letter-spacing:2px;color:#666;opacity:.75}
+.music-now{width:min(700px,94vw);margin:12px auto 0;padding:12px 15px;border:1px solid #282830;border-radius:16px;background:#0d0d12ee;display:flex;align-items:center;gap:12px}
+.music-now-cover{width:52px;height:52px;border-radius:11px;object-fit:cover;background:#17171e;border:1px solid #333;flex-shrink:0}
+.music-now-info{min-width:0;flex:1}
+.music-now-label{font-size:8px;font-weight:900;letter-spacing:2px;color:#777}
+.music-now-title{margin-top:4px;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-now-added{margin-top:3px;font-size:8px;color:#666}
+.playlist-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 8px}
+.playlist-btn{width:42px;height:42px;border:1px solid #444;border-radius:13px;background:#ffffff0c;color:#ddd;font-size:16px;transition:.2s;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.playlist-btn:hover{background:#ffffff18;color:#fff}
+.playlist-play{width:52px;height:52px;font-size:20px;border-color:#6577ff;background:#6577ff33}
+.playlist-volume-row{width:min(330px,80vw);margin:0 auto;display:flex;align-items:center;gap:10px}
+.playlist-vol-label{font-size:8px;font-weight:900;letter-spacing:1px;color:#777}
+.playlist-volume{flex:1;accent-color:#925dff}
+.playlist-note{margin-top:10px;text-align:center;font-size:9px;color:#555}
+.playlist-note strong{color:#888}
+@media(max-width:560px){.music-book-stage{gap:5px}.music-book-nav{flex-basis:34px;height:38px;font-size:24px}.music-book-inner{padding:12px 9px 10px}.music-book-spread{gap:8px}.music-book-side{gap:7px}.music-card{max-width:120px;padding:5px}.music-card-name{font-size:9px}.music-now{margin-top:8px}.music-now-cover{width:46px;height:46px}}
+
+/* STATS */
+.stats-box{max-width:700px;margin:30px auto;display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.stat{padding:24px;border:1px solid #292929;border-radius:18px;background:#ffffff09;text-align:center;color:#888;font-size:11px;letter-spacing:2px}
+.stat-number{margin-top:9px;color:#fff;font-size:31px;font-weight:900}
+.stats-profile{text-align:center;color:#777;font-size:11px;letter-spacing:2px}
+.stats-profile strong{color:#fff}
+
+/* MODAL PIN */
+#pinModal{
+  position:fixed;
+  inset:0;
+  z-index:13000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:#000c;
+  backdrop-filter:blur(6px);
+  padding:20px;
+}
+#pinModal.active{display:flex}
+.pin-box{
+  width:min(320px,92vw);
+  padding:28px 24px;
+  border:1px solid #6577ff66;
+  border-radius:22px;
+  background:#0a0c16f2;
+  box-shadow:0 20px 50px #000a,0 0 30px #6577ff22;
+  text-align:center;
+}
+.pin-title{
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:3px;
+  color:#aaa;
+}
+.pin-user{
+  margin-top:10px;
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.pin-input{
+  width:100%;
+  margin-top:22px;
+  padding:14px;
+  border:1px solid #333;
+  border-radius:14px;
+  background:#ffffff0a;
+  color:#fff;
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:12px;
+  text-align:center;
+  outline:none;
+}
+.pin-input:focus{border-color:#6577ff}
+.pin-error{
+  margin-top:12px;
+  min-height:18px;
+  color:#ff6b6b;
+  font-size:12px;
+  font-weight:700;
+}
+.pin-actions{
+  margin-top:20px;
+  display:flex;
+  gap:10px;
+}
+.pin-cancel,.pin-confirm{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.pin-cancel{
+  border:1px solid #444;
+  background:#ffffff0a;
+  color:#aaa;
+}
+.pin-confirm{
+  border:0;
+  background:linear-gradient(90deg,#5d70ff,#925dff);
+  color:#fff;
+}
+.pin-box.shake{animation:pinShake .4s ease}
+@keyframes pinShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+
+/* POPUP LOGRO — ESTILO MINECRAFT */
+#achievementPopup{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  left:auto;
+  top:auto;
+  transform:translateX(145%);
+  width:270px;
+  padding:12px 15px;
+  border:1px solid #6577ff88;
+  border-radius:10px;
+  background:linear-gradient(145deg,#0b0d18f5,#15182af5);
+  backdrop-filter:blur(14px);
+  box-shadow:0 12px 35px #000b,0 0 22px #6577ff22;
+  text-align:left;
+  z-index:12000;
+  opacity:0;
+  pointer-events:none;
+  transition:transform .55s cubic-bezier(.15,1.25,.35,1),opacity .3s ease;
+}
+#achievementPopup.show{
+  transform:translateX(0);
+  opacity:1;
+}
+.achievement-small{
+  color:#7affc1;
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:2px;
+  margin-bottom:4px;
+}
+.achievement-title{
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:.3px;
+}
+.achievement-description{
+  margin-top:4px;
+  color:#c0c4d0;
+  font-size:10px;
+  font-style:italic;
+}
+.achievement-reward{
+  margin-top:6px;
+  color:#ffe58a;
+  font-size:9px;
+  font-weight:900;
+}
+
+/* MISIONES */
+.missions-box{
+  width:min(700px,94vw);
+  margin:20px auto 0;
+  padding:17px;
+  border:1px solid #28282d;
+  border-radius:20px;
+  background:#ffffff06;
+}
+.missions-title{
+  text-align:center;
+  color:#777;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:3px;
+  margin-bottom:13px;
+}
+.mission{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 0;
+  border-top:1px solid #ffffff0b;
+}
+.mission:first-of-type{border-top:0}
+.mission-icon{font-size:18px}
+.mission-info{flex:1}
+.mission-name{font-size:11px;font-weight:900}.mission-desc{margin-top:3px;color:#777;font-size:9px}.mission-reward{font-size:9px;color:#ffe58a;font-weight:900;white-space:nowrap}
+.mission-progress{margin-top:5px;height:4px;background:#ffffff10;border-radius:10px;overflow:hidden}
+.mission-fill{height:100%;background:linear-gradient(90deg,#6577ff,#a36cff,#7affc1);width:0;transition:.4s}
+.mission-status{font-size:9px;color:#777;white-space:nowrap}
+
+/* VISOR 360° — MANTENER CLICK EN CARTA DEL ÁLBUM */
+#card360Viewer{
+  position:fixed;
+  inset:0;
+  z-index:14000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:#000e;
+  backdrop-filter:blur(8px);
+  perspective:1400px;
+}
+#card360Viewer.active{display:flex}
+.card360-stage{
+  position:relative;
+  width:265px;
+  height:432px;
+  perspective:1400px;
+}
+.card360-spinner{
+  position:relative;
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  animation:card360Spin 7s linear infinite;
+}
+@keyframes card360Spin{
+  from{transform:rotateY(0deg)}
+  to{transform:rotateY(360deg)}
+}
+.card360-hint{
+  position:absolute;
+  left:50%;
+  bottom:-48px;
+  transform:translateX(-50%);
+  width:100vw;
+  color:#aaa;
+  text-align:center;
+  font-size:9px;
+  letter-spacing:2px;
+}
+.card360-close{
+  position:absolute;
+  top:-52px;
+  right:0;
+  width:38px;
+  height:38px;
+  border:1px solid #6577ff88;
+  border-radius:12px;
+  background:#0d0f1acc;
+  color:#fff;
+  font-size:18px;
+  z-index:2;
+}
+.card360-close:hover{background:#6577ff33}
+.view360-btn{
+  margin-top:14px;
+  padding:12px 20px;
+  border:1px solid #6577ff;
+  border-radius:14px;
+  background:#6577ff22;
+  color:#cddbff;
+  font-weight:900;
+  font-size:12px;
+  letter-spacing:1px;
+  transition:.2s;
+}
+.view360-btn:hover{background:#6577ff;color:#fff;box-shadow:0 0 20px #6577ff66}
+
+
+/* Kiosco — sobres personalizados */
+.market-pack-image{width:104px;height:122px;object-fit:contain;display:block;margin:0 auto 2px;filter:drop-shadow(0 10px 18px #0008);pointer-events:none}
+.market-pack-card{min-height:230px;padding:12px 12px 13px}
+
+/* Fallback visual: nunca mostrar el icono roto del navegador */
+.card-image,.user-avatar,.profile-avatar,.history-item img,.mini-player-cover,.mini-player-added-avatar{background:#17171e}
+
+/* Menos scroll: compactar espacios verticales sin sacrificar jerarquía */
+#statsPage .topbar,#historyPage .topbar,#playlistPage .topbar{margin-bottom:14px}
+.stats-box{margin:16px auto;gap:9px}
+.stat{padding:15px 12px}
+.achievements-box{margin-top:12px!important}
+.achievements-box .mission{padding:9px 0}
+.missions-box{margin-top:12px;padding:13px}
+
+@media(max-width:700px){
+  .market-header{margin-bottom:10px;padding:9px 10px;flex-direction:row;gap:7px}
+  .market-timer{font-size:10px}
+  .refresh-btn{padding:7px 9px;font-size:9px}
+  .market-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+  .market-pack-card{min-height:165px;padding:8px 5px 7px;border-radius:14px}
+  .market-pack-image{width:64px;height:76px;margin-bottom:0}
+  .market-pack-title{font-size:10px;margin-top:2px}
+  .market-pack-desc{font-size:7px;line-height:1.15;margin-top:3px}
+  .market-pack-odds{font-size:6px;line-height:1.1;margin-top:3px}
+  .trade-btn{margin-top:6px;padding:7px 3px;border-radius:9px;font-size:8px}
+  .stats-box{margin:10px auto;gap:7px}
+  .stat{padding:11px 6px;font-size:8px;letter-spacing:1px;border-radius:13px}
+  .stat-number{margin-top:5px;font-size:22px}
+  .achievements-box{padding:7px 10px!important}
+  .achievements-box .mission{padding:7px 0;gap:7px}
+  .mission-icon{font-size:14px}
+  .mission-name{font-size:9px!important}
+  .mission-desc{font-size:7px!important;margin-top:2px}
+  .mission-progress{margin-top:3px;height:3px}
+  .mission-status{font-size:7px}
+  .mission-reward{font-size:7px}
+}
+
+/* =========================
+   RESPONSIVE — MOBILE FIRST IMPROVEMENTS
+========================= */
+
+/* Tablets y celulares grandes */
+@media (max-width: 900px) {
+  .lobby-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .market-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .album-card {
+    width: calc(33.333% - 12px);
+  }
+}
+
+/* Celulares */
+@media (max-width: 700px) {
+  .page {
+    padding: 14px 12px;
+  }
+
+  /* Perfil fijo más compacto */
+  .profile-wrapper {
+    top: 8px;
+    right: 8px;
+    gap: 5px;
+    max-width: calc(100vw - 16px);
+  }
+  .profile {
+    gap: 6px;
+    padding: 5px 7px 5px 9px;
+    border-radius: 18px;
+  }
+  .profile-name {
+    font-size: 11px;
+  }
+  .profile-status {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+  .profile-avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .logout-button,
+  .sound-button {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    border-radius: 9px;
+  }
+  .sound-label {
+    font-size: 7px;
+  }
+  .dust-badge {
+    width: 130px;
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+  .dust-label {
+    font-size: 6px;
+  }
+  .dust-value {
+    font-size: 11px;
+  }
+  .dust-name {
+    font-size: 5.5px;
+  }
+
+  /* Carta favorita del lobby (forzada chica) */
+  .favorite-lobby {
+    width: 54px !important;
+  }
+  .favorite-title {
+    font-size: 5px !important;
+    margin-bottom: 4px !important;
+    letter-spacing: 1px;
+  }
+  .favorite-card-wrap .card {
+    width: 48px !important;
+    min-height: 72px !important;
+    padding: 2px !important;
+    border-radius: 7px !important;
+  }
+  .favorite-card-wrap .card .card-image {
+    border-radius: 5px !important;
+  }
+  .favorite-card-wrap .card .card-name {
+    font-size: 5.5px !important;
+  }
+  .favorite-card-wrap .card .card-number,
+  .favorite-card-wrap .card .card-rarity {
+    font-size: 3.5px !important;
+  }
+  .favorite-card-wrap .card .card-amount {
+    top: 2px !important;
+    right: 2px !important;
+    padding: 1px 2px !important;
+    font-size: 3.5px !important;
+  }
+  .favorite-card-wrap .card .favorite-button {
+    top: 2px !important;
+    left: 2px !important;
+    width: 10px !important;
+    height: 10px !important;
+    line-height: 8px !important;
+    font-size: 5.5px !important;
+  }
+
+  /* Lobby — compacto sin scroll */
+  #lobby {
+    padding-top: 70px;
+    padding-bottom: 10px;
+  }
+  .logo-small h1 {
+    font-size: clamp(32px, 9vw, 52px);
+    letter-spacing: 5px;
+  }
+  .logo-small p {
+    font-size: 9px;
+    letter-spacing: 3px;
+    margin-top: 2px;
+  }
+  .lobby-profile-line {
+    margin-top: 4px;
+  }
+  .lobby-stats {
+    width: 100%;
+    margin: 6px auto 4px;
+    padding: 10px 12px;
+  }
+  .collection-count {
+    font-size: 14px;
+  }
+  .lobby-actions {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .lobby-button {
+    min-height: 58px;
+    font-size: 13px;
+    border-radius: 14px;
+  }
+  .cooldown-number {
+    font-size: 30px;
+  }
+  .cooldown {
+    margin: 4px auto 0;
+  }
+  .open-pack-button {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  /* Topbar */
+  .topbar {
+    margin-bottom: 20px;
+  }
+  .home-button {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+  }
+  .page-title {
+    font-size: 20px;
+  }
+
+  /* Login */
+  .login-container {
+    width: 94vw;
+    padding: 24px 18px;
+  }
+  .login-title {
+    font-size: 28px;
+    letter-spacing: 3px;
+  }
+  .user-option {
+    width: calc(50% - 5px);
+    padding: 8px;
+  }
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .user-name {
+    font-size: 11px;
+  }
+
+  /* Cartas normales */
+  .card {
+    width: 230px;
+    min-height: 345px;
+    padding: 11px;
+  }
+  .card-name {
+    font-size: 20px;
+  }
+  .card-rarity {
+    font-size: 12px;
+  }
+  .card-number {
+    font-size: 12px;
+  }
+  .favorite-button {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    line-height: 26px;
+    top: 12px;
+    left: 12px;
+  }
+  .card-amount {
+    top: 14px;
+    right: 14px;
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .card-new-badge{
+    top:10px;
+    padding:4px 10px;
+    font-size:9px;
+  }
+
+  /* Álbum */
+  #albumPage {
+    padding-top: 80px;
+  }
+  .album-tabs {
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .tab {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+  .album-grid {
+    gap: 12px;
+  }
+  .book-stage {
+    gap: 6px;
+  }
+  .book-nav {
+    flex: 0 0 32px;
+    height: 32px;
+    font-size: 20px;
+  }
+  .book-spread {
+    gap: 8px;
+  }
+  .book-side {
+    gap: 6px;
+  }
+  .book-side .card {
+    max-width: 86px;
+    padding: 5px;
+  }
+  .book-side .card-number {
+    font-size: 6px;
+  }
+  .book-side .card-name {
+    font-size: 8.5px;
+  }
+
+  /* Pack — imagen */
+  .pack-wrapper {
+    width: min(200px, 70vw);
+  }
+  .pack-hint {
+    font-size: 12px;
+    letter-spacing: 2.5px;
+  }
+
+  /* Kiosco */
+  /* market removed */
+    padding-top: 80px;
+  }
+  .market-header {
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    padding: 14px;
+  }
+
+  /* Stats y Logros — más espacio arriba para que no choque el perfil fijo */
+  #statsPage,
+  #historyPage {
+    padding-top: 78px;
+  }
+  .market-grid {
+    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .market-pack-card {
+    min-height: 200px;
+    padding: 16px 14px;
+  }
+
+  /* Stats */
+  .stats-box {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat {
+    padding: 16px 10px;
+  }
+  .stat-number {
+    font-size: 26px;
+  }
+
+  /* Logros */
+  .achievements-box {
+    width: 100%;
+    padding: 10px 14px;
+  }
+  .mission-name {
+    font-size: 11px;
+  }
+  .mission-desc {
+    font-size: 9px;
+  }
+
+  /* Highlight y 360 */
+  #albumHighlight {
+    padding: 12px;
+  }
+  .card360-stage {
+    width: 230px;
+    height: 375px;
+  }
+  .card360-close {
+    top: -46px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+
+  /* Popup logros */
+  #achievementPopup {
+    right: 12px;
+    bottom: 12px;
+    width: 240px;
+  }
+}
+
+/* Celulares chicos / pantallas muy angostas */
+@media (max-width: 400px) {
+  #lobby {
+    padding-top: 78px;
+  }
+  .logo-small h1 {
+    font-size: 32px;
+    letter-spacing: 3px;
+  }
+  .lobby-button {
+    min-height: 52px;
+    font-size: 12px;
+  }
+  .card {
+    width: 210px;
+    min-height: 320px;
+  }
+  .album-card {
+    width: calc(50% - 5px);
+    min-height: 230px;
+  }
+  .book-side .card {
+    max-width: 72px;
+    padding: 4px;
+  }
+  .book-side .card-name {
+    font-size: 7.5px;
+  }
+  .book-nav {
+    flex: 0 0 28px;
+    height: 28px;
+    font-size: 17px;
+  }
+  .pack-wrapper {
+    width: min(170px, 68vw);
+  }
+  .pack-hint {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  .user-option {
+    width: 100%;
+  }
+  .profile {
+    max-width: 100%;
+  }
+  .dust-badge {
+    width: 115px;
+  }
+  .favorite-lobby {
+    width: 48px !important;
+  }
+  .favorite-card-wrap .card {
+    width: 44px !important;
+    min-height: 66px !important;
+  }
+  #statsPage,
+  #historyPage {
+    padding-top: 82px;
+  }
+
+}
+
+
+/* =========================================================
+   NUEVA IDENTIDAD — NEXUS COLLECTION
+   La navegación funciona como una ruleta vertical retro.
+========================================================= */
+@keyframes nexusGrain{0%{transform:translate(0,0)}25%{transform:translate(2%,-1%)}50%{transform:translate(-1%,2%)}75%{transform:translate(1%,1%)}100%{transform:translate(0,0)}}
+#lobby{position:relative;min-height:100vh;padding:0;overflow:hidden;background:#020207}
+#lobby::before{content:"";position:absolute;inset:-30%;pointer-events:none;opacity:.045;background-image:radial-gradient(#fff .6px,transparent .7px);background-size:4px 4px;animation:nexusGrain .35s steps(2) infinite;z-index:0}
+.lobby-shell{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:42px 24px 30px}
+.lobby-brand{text-align:center;margin-bottom:12px}
+.lobby-brand-main,.lobby-brand-sub,.nexus-nav-item,.collection-page-heading,.book-page-header,.book-page-footer,.figu-nexus,.figu-collection,.figu-info-box,.card-number,.card-name{font-family:'Aclonica',Arial,sans-serif}
+.lobby-brand-main{font-size:clamp(42px,7vw,76px);letter-spacing:8px;color:#f5f6ff;text-shadow:0 0 24px #6e78ff55}
+.lobby-brand-sub{margin-top:2px;font-size:clamp(12px,1.8vw,17px);letter-spacing:6px;color:#9b9cac}
+.lobby-stats{width:min(520px,90vw);margin:0 0 12px;padding:9px 14px;border:0;background:transparent;text-align:center}
+.collection-count{display:flex;align-items:center;justify-content:center;gap:9px;color:#6f7180;font-family:'Aclonica',Arial,sans-serif;font-size:9px;letter-spacing:2px}
+.collection-count strong{color:#dfe2f4;font-family:'Aclonica',Arial,sans-serif;font-size:11px;letter-spacing:1px}
+.progress-track{height:2px;margin-top:8px;background:#ffffff14}
+.progress-fill{background:linear-gradient(90deg,#6577ff,#a36cff,#7affc1);box-shadow:0 0 12px #716dff77}
+.nexus-nav{position:relative;width:min(760px,94vw);height:min(470px,52vh);min-height:330px;overflow:hidden;outline:none;touch-action:none;cursor:ns-resize}
+.nexus-nav-list{position:absolute;left:0;right:0;top:50%;height:1px;transform:translateY(-50%)}
+.nexus-nav-item{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:100%;padding:14px 18px;text-align:center;border:0;background:none;color:#8d8f9c;font-size:clamp(15px,2.6vw,25px);letter-spacing:3px;font-weight:400;opacity:.14;filter:blur(2.5px);transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s ease,filter .38s ease,color .38s ease,text-shadow .38s ease;font-style:italic;white-space:nowrap}
+.nexus-nav-item.is-near{opacity:.42;filter:blur(1px);color:#b0b3c3}
+.nexus-nav-item.is-active{color:#f4f5ff;opacity:1;filter:none;font-size:clamp(24px,4.2vw,42px);letter-spacing:5px;text-shadow:0 0 8px #7886ff,0 0 28px #7886ff99,0 0 55px #7886ff55}
+.nexus-nav-item:hover{color:#fff}
+.nexus-nav-fade{position:absolute;left:0;right:0;height:35%;z-index:4;pointer-events:none}
+.nexus-nav-fade.top{top:0;background:linear-gradient(#020207,transparent)}
+.nexus-nav-fade.bottom{bottom:0;background:linear-gradient(transparent,#020207)}
+.nexus-nav-line{position:absolute;left:50%;top:50%;width:min(570px,80%);height:82px;transform:translate(-50%,-50%);border-top:1px solid #7180ff18;border-bottom:1px solid #7180ff18;box-shadow:0 0 35px #5869ff08 inset;pointer-events:none;z-index:3}
+.nexus-pack-launch{margin-top:12px;width:min(360px,88vw)}
+.nexus-pack-launch .open-pack-button{font-family:'Aclonica',Arial,sans-serif;font-size:10px;letter-spacing:2px;border:1px solid #6577ff66;background:#6577ff12;box-shadow:0 0 30px #6577ff22}
+.figu-card{width:265px;aspect-ratio:63/88;min-height:0;padding:0!important;position:relative;overflow:hidden;border:1px solid #ffffff55;border-radius:18px;background-color:transparent;background-image:url('imagenes/figu.png')!important;background-position:center;background-size:100% 100%;background-repeat:no-repeat;box-shadow:0 25px 60px #000a;transform-style:preserve-3d}
+.figu-card::after{display:none!important}
+.figu-card .figu-header{position:absolute;left:0;right:0;top:7%;z-index:3;text-align:center;text-shadow:0 2px 8px #0009}
+.figu-nexus{font-size:clamp(15px,2vw,23px);letter-spacing:4px;color:#f4f4ff;text-shadow:0 0 9px #8290ff77}
+.figu-collection{margin-top:3px;font-size:clamp(6px,1vw,10px);letter-spacing:3px;color:#c0c2d1}
+.figu-photo{position:absolute!important;left:14%;top:24%;width:72%;height:43%;object-fit:cover;border:1px solid #ffffff99;border-radius:8px;background:#090a12;box-shadow:0 10px 24px #0009;z-index:2;pointer-events:none}
+video.figu-photo{object-fit:cover}
+.figu-info-box{position:absolute;left:24%;right:24%;top:71%;min-height:12.5%;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#f5f6f8f0,#d7d9def0);border:1px solid #ffffffaa;border-radius:3px;color:#171821;box-shadow:0 5px 14px #0006;z-index:3}
+.figu-info-box .card-number{margin:0!important;font-size:clamp(8px,1.1vw,12px);letter-spacing:2px;color:#343641;font-weight:400}
+.figu-info-box .card-name{margin-top:4px!important;font-size:clamp(9px,1.4vw,15px);letter-spacing:1px;color:#12131a;font-weight:400;line-height:1.1}
+.figu-card .favorite-button{position:absolute;right:6%;top:4%;z-index:5;width:28px;height:28px;border:1px solid #ffffff33;border-radius:50%;background:#02020766;color:#aaa;font-size:14px;line-height:25px;opacity:.7}
+.figu-card .favorite-button.active{color:#fff;text-shadow:0 0 10px #aeb7ff}
+.figu-card .card-new-badge{position:absolute;left:50%;top:19%;transform:translateX(-50%);z-index:4;padding:4px 8px;border:1px solid #ffffff77;border-radius:3px;background:#060714b8;color:#fff;font-family:'Aclonica',Arial,sans-serif;font-size:6px;letter-spacing:1px}
+.figu-card .action-button{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);z-index:6;margin:0;padding:7px 10px;border:1px solid #ffffff66;border-radius:7px;background:#050711c9;color:#fff;font-family:'Aclonica',Arial,sans-serif;font-size:7px;letter-spacing:1px;white-space:nowrap}
+.album-card{width:100%;max-width:112px;border-radius:10px}
+.album-card .figu-header{top:7%}.album-card .figu-photo{top:24%;height:43%}.album-card .figu-info-box{top:71%;left:18%;right:18%}.album-card .figu-nexus{font-size:9px;letter-spacing:2px}.album-card .figu-collection{font-size:4px;letter-spacing:1.5px}.album-card .figu-info-box .card-number{font-size:5px}.album-card .figu-info-box .card-name{font-size:6px}.album-card .favorite-button{width:27px;height:27px;font-size:15px;line-height:24px;right:5%;left:auto;top:4%}
+.figu-card.locked .figu-header{opacity:.8}.figu-locked-mark{position:absolute;left:0;right:0;top:30%;z-index:2;text-align:center;color:#ffffff88;font-family:'Aclonica',Arial,sans-serif;font-size:18px;letter-spacing:3px}.figu-locked-mark span{display:block;font-size:48px;line-height:1;margin-top:5px;color:#fff9}
+.collection-page-heading{margin:-2px auto 10px;text-align:center;color:#e4e6f5}.collection-page-heading>div:nth-child(2){font-size:18px;letter-spacing:3px}.collection-page-kicker{font-size:7px;letter-spacing:3px;color:#66697a;margin-bottom:4px}.collection-page-count{margin-top:4px;font-size:8px;letter-spacing:1.5px;color:#777b8d}
+.card360-stage{width:265px;height:370px}
+@media(max-width:700px){.card360-stage{width:230px;height:321px}.lobby-shell{padding:38px 14px 24px}.lobby-brand{margin-bottom:6px}.nexus-nav{height:52vh;min-height:310px}.nexus-nav-item{font-size:14px}.nexus-nav-item.is-active{font-size:25px}.nexus-nav-line{height:70px}.figu-card{width:min(82vw,310px)}.album-card{width:100%;max-width:92px}.album-card .figu-info-box .card-name{font-size:5.5px}.book-stage{gap:4px}.book-side{gap:5px}.collection-page-heading{margin-top:4px}.collection-page-heading>div:nth-child(2){font-size:15px}}
+@media(max-width:400px){.lobby-shell{padding-top:30px}.lobby-brand-main{font-size:36px;letter-spacing:5px}.nexus-nav{min-height:285px}.nexus-nav-item.is-active{font-size:22px}.nexus-nav-line{width:88%;height:62px}.figu-card{width:88vw}.album-card{max-width:76px}.album-card .figu-nexus{font-size:7px}.album-card .figu-collection{font-size:3px}.album-card .figu-info-box .card-number{font-size:4px}.album-card .figu-info-box .card-name{font-size:4.8px}}
+
+
+/* =========================================================
+   NEXUS COLLECTION — NUEVO SISTEMA DE CARTA Y TRANSICIONES
+========================================================= */
+#routeTransition{position:fixed;inset:0;z-index:30000;pointer-events:none;display:none;background:#020207}
+#routeTransition.play{display:block}
+.route-transition-wipe{display:none}
+.route-transition-loader{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:#020207;z-index:1}
+.route-transition-loader img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 16px #7585ff88);animation:routeRuneSpin .55s linear infinite}
+#routeTransition.play .route-transition-loader{animation:routeLoader 2.5s ease forwards}
+@keyframes routeLoader{0%{opacity:0}6%,90%{opacity:1}100%{opacity:0}}
+@keyframes routeRuneSpin{to{transform:rotate(360deg)}}
+
+/* Frente: solo foto cuadrada + identificador + nombre. El fondo es figu.png sin filtros. */
+.figu-card{background-image:url('imagenes/figu.png')!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
+.figu-card .figu-photo{position:absolute!important;left:16%;top:13%;width:68%;height:auto;aspect-ratio:1/1;object-fit:cover;border:1px solid #ffffff99;border-radius:7px;box-shadow:0 10px 24px #0009,0 0 42px #6f7dff40;z-index:2}
+.figu-front-id{position:absolute;left:27%;right:27%;top:65%;height:8%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#f5f6f8f0,#d7d9def0);border:1px solid #ffffffaa;border-radius:3px;color:#343641;font-family:'Aclonica',Arial,sans-serif;font-size:clamp(8px,1.1vw,12px);letter-spacing:2px;z-index:3;box-shadow:0 5px 14px #0006}
+.figu-front-accent{position:absolute;left:50%;top:63%;width:34%;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#8f9bff99,transparent);z-index:2}
+.figu-front-mark{position:absolute;left:50%;bottom:5%;width:34%;aspect-ratio:1/1;transform:translateX(-50%);object-fit:contain;opacity:.1;filter:drop-shadow(0 0 10px #6f7dff88);pointer-events:none;z-index:1}
+.figu-front-name{position:absolute;left:10%;right:10%;top:73%;text-align:center;color:#fff;font-family:'Aclonica',Arial,sans-serif;font-size:clamp(10px,1.55vw,16px);letter-spacing:1px;line-height:1.1;text-shadow:0 2px 8px #000b;z-index:3}
+.figu-front-rarity{position:absolute;left:10%;right:10%;top:84%;text-align:center;font-family:'Aclonica',Arial,sans-serif;font-size:clamp(7px,1.1vw,11px);letter-spacing:2px;font-weight:900;z-index:3;text-transform:uppercase}
+.album-card .figu-photo{left:16%;top:13%;width:68%;height:auto}
+.album-card .figu-front-id{font-size:5px;top:65%}
+.album-card .figu-front-accent,.album-card .figu-front-mark{display:none}
+.album-card .figu-front-name{font-size:6px;top:73%}
+.album-card .figu-front-rarity{font-size:4.5px;top:84%;letter-spacing:1px}
+.figu-card .figu-header,.figu-card .figu-info-box{display:none!important}
+.figu-card .card-new-badge{top:18%;font-family:'Aclonica',Arial,sans-serif}
+.figu-locked-mark{position:absolute;inset:0;display:grid;place-items:center;z-index:4;color:#fff9;font-family:'Aclonica',Arial,sans-serif;font-size:48px;text-shadow:0 0 20px #7585ff}
+
+/* Carta grande de dos caras */
+#card360Viewer{perspective:1400px}
+.card360-stage{width:300px;height:419px}
+.card360-spinner{width:100%;height:100%;animation:none!important;transform-style:preserve-3d;perspective:1400px}
+.double-card-scene{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.double-card-scene.is-flipped{transform:rotateY(180deg)}
+.double-card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.double-card-face.favorite{box-shadow:0 0 0 2px #ffe27a66,0 0 30px #ffe27a33,0 25px 60px #000b}
+.double-card-front{transform:rotateY(0deg)}
+.double-card-back{transform:rotateY(180deg)}
+.double-card-face.figu-card{width:100%;height:100%;border:1px solid #ffffff66;border-radius:18px;box-shadow:0 25px 60px #000b,0 0 35px #6577ff22}
+.figu-back-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:'Aclonica',Arial,sans-serif;text-shadow:0 2px 10px #000}
+.figu-back-nexus{font-size:clamp(21px,4vw,31px);letter-spacing:5px}
+.figu-back-collection{margin-top:4px;font-size:clamp(8px,1.5vw,12px);letter-spacing:4px;color:#c6c9da}
+.figu-back-rune{width:82px;height:82px;object-fit:contain;margin:30px 0 24px;filter:drop-shadow(0 0 16px #8390ff88)}
+.figu-back-since{width:36%;min-width:92px;padding:7px 10px;border:1px solid #ffffffaa;border-radius:3px;background:linear-gradient(#f5f6f8ee,#d7d9deee);color:#343641;font-size:10px;letter-spacing:2px;text-shadow:none}
+.figu-back-date{margin-top:12px;display:flex;gap:8px;align-items:center;font-size:15px;letter-spacing:2px}
+.figu-back-date i{font-style:normal;color:#8f93a8}
+
+.reveal-section-title{font-family:'Aclonica',Arial,sans-serif;font-size:clamp(14px,2vw,20px);letter-spacing:4px;color:#e8eaff;margin-bottom:24px;text-align:center;text-shadow:0 0 18px #7886ff55}
+.reveal-card-container{position:relative;width:min(230px,58vw);height:min(321px,81vw);display:flex;align-items:center;justify-content:center;perspective:1400px}
+.reveal-double-card{width:100%;height:100%}
+#revealPage .double-card-face.figu-card{width:100%;height:100%}
+#revealPage .figu-card .figu-photo{height:auto}
+#revealPage .figu-front-id{font-size:clamp(9px,1.5vw,13px)}
+#revealPage .figu-front-name{font-size:clamp(11px,1.9vw,18px)}
+#revealPage .figu-front-rarity{font-size:clamp(8px,1.3vw,12px)}
+#revealPage .figu-back-rune{width:94px;height:94px}
+#revealPage .figu-back-date{font-size:17px}
+.return-message{position:static!important;width:auto!important;transform:none!important;margin-top:24px;color:#85899b;font-family:'Aclonica',Arial,sans-serif;font-size:8px;letter-spacing:2px;opacity:0}
+.return-message.visible{opacity:1;animation:returnPulse 1.8s infinite}
+
+.confetti-burst{position:absolute;left:50%;top:50%;width:1px;height:1px;z-index:50;pointer-events:none}
+.confetti-burst span{position:absolute;left:0;top:0;width:7px;height:13px;background:#fff;box-shadow:0 0 8px #7886ff;animation:confettiFly cubic-bezier(.16,.84,.32,1) forwards;transform:rotate(0deg)}
+.confetti-burst span.confetti-round{border-radius:50%;width:8px;height:8px}
+.confetti-burst span:nth-child(6n){background:#7585ff}.confetti-burst span:nth-child(6n+1){background:#925dff}.confetti-burst span:nth-child(6n+2){background:#5d70ff}.confetti-burst span:nth-child(6n+3){background:#6cdeff}.confetti-burst span:nth-child(6n+4){background:#b18cff}.confetti-burst span:nth-child(6n+5){background:#4f5fdb}
+@keyframes confettiFly{
+  0%{transform:translate(0,0) rotate(0deg) scale(var(--scale,1));opacity:1}
+  55%{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--rot) * .55)) scale(var(--scale,1));opacity:1}
+  100%{transform:translate(var(--dx),calc(var(--dy) + var(--fall))) rotate(var(--rot)) scale(var(--scale,1));opacity:0}
+}
+
+.reveal-card-container.card-impact{animation:cardImpactShake .42s ease}
+@keyframes cardImpactShake{0%,100%{transform:scale(1) rotate(0)}22%{transform:scale(1.045) rotate(-2deg)}48%{transform:scale(.975) rotate(2deg)}74%{transform:scale(1.02) rotate(-1deg)}100%{transform:scale(1) rotate(0)}}
+
+/* Shake del sobre: una sola interacción */
+.pack-wrapper.shake-open{animation:packShake .58s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes packShake{0%,100%{transform:translate3d(0,0,0) rotate(0)}10%,30%,50%,70%,90%{transform:translate3d(-10px,0,0) rotate(-2deg)}20%,40%,60%,80%{transform:translate3d(10px,0,0) rotate(2deg)}}
+
+/* Ruleta: un paso por gesto, sin aceleración acumulativa */
+.nexus-nav-item{transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease,filter .3s ease,color .3s ease,text-shadow .3s ease!important}
+.nexus-nav{cursor:default}
+
+@media(max-width:700px){
+  .card360-stage{width:250px;height:349px}
+  .reveal-card-container{width:min(70vw,220px);height:min(98vw,307px)}
+  .figu-back-rune{width:70px;height:70px;margin:24px 0 20px}
+  .figu-back-date{font-size:13px}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+
+<div id="routeTransition" aria-hidden="true">
+  <div class="route-transition-wipe"></div>
+  <div class="route-transition-loader">
+    <img src="imagenes/runa.png" alt="">
+  </div>
+</div>
+
+<div id="intro">
+  <img src="imagenes/runa.png" class="intro-rune" alt="">
+  <div class="intro-title">NEXUS</div>
+  <div id="scrambleText" class="intro-subtitle-glitch">0@/6&#2</div>
+  <div class="loading-container">
+    <div class="loading-bar">
+      <div id="loadingProgress" class="loading-progress"></div>
+    </div>
+  </div>
+  <div id="introSubtitle" class="intro-subtitle">TOCÁ EN CUALQUIER LADO PARA ENTRAR</div>
+</div>
+
+<div id="app">
+
+  <section id="loginPage" class="page">
+    <div class="login-container">
+      <div class="login-title">NEXUS</div>
+      <div class="login-subtitle">ELEGÍ TU PERFIL</div>
+      <input id="userSearch" class="login-input" autocomplete="off" placeholder="Escribí tu nombre...">
+      <div id="userList" class="user-list"></div>
+    </div>
+  </section>
+
+  <div id="profileWrapper" class="profile-wrapper hidden">
+    <div id="profile" class="profile">
+      <div class="profile-info">
+        <div id="profileName" class="profile-name"></div>
+        <div id="profileStatus" class="profile-status">CONECTADO</div>
+      </div>
+
+      <img id="profileAvatar" class="profile-avatar" src="" alt="Avatar" onclick="openProgress()" title="Ver perfil" style="cursor:pointer;pointer-events:auto">
+
+      <div class="sound-control">
+        <button id="soundButton" class="sound-button on" onclick="toggleSound()" title="Sonidos del juego"><img id="soundButtonImg" src="deco/musicon.png" alt="ON"></button>
+        <span id="soundLabel" class="sound-label">ON</span>
+      </div>
+
+      <button class="logout-button" onclick="logout()" title="Salir"><img src="deco/salir.png" alt="Salir"></button>
+    </div>
+
+    <div class="dust-badge">
+      <span class="dust-label">SALDO</span><span class="dust-value"><span id="starDustAmount">0</span> <img class="dust-icon" src="deco/polvocosmico.png" alt=""></span><span class="dust-name">POLVO CÓSMICO</span>
+    </div>
+
+    <div id="favoriteLobby" class="favorite-lobby">
+      <div class="favorite-title">CARTA FAVORITA</div>
+      <div id="favoriteLobbyCard" class="favorite-card-wrap"></div>
+    </div>
+  </div>
+
+  <section id="lobby" class="page">
+    <div class="lobby-shell">
+      <div class="lobby-brand">
+        <div class="lobby-brand-main">NEXUS</div>
+        <div class="lobby-brand-sub">COLLECTION</div>
+        <div id="lobbyUser" class="lobby-profile-line"></div>
+      </div>
+
+      <div class="lobby-stats">
+        <div class="collection-count">
+          <span>COLECCIÓN</span>
+          <strong id="collectionCount">0 / 23</strong>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="nexus-nav" id="nexusNav" tabindex="0" aria-label="Navegación NEXUS">
+        <div class="nexus-nav-fade top"></div>
+        <div class="nexus-nav-list" id="nexusNavList"></div>
+        <div class="nexus-nav-fade bottom"></div>
+        <div class="nexus-nav-line"></div>
+      </div>
+
+      <div class="cooldown nexus-pack-launch">
+        <div id="cooldownText">
+          <div id="cooldownNumber" class="cooldown-number">10</div>
+          <div class="cooldown-label">PRÓXIMO SOBRE</div>
+        </div>
+
+        <button id="openPackButton" class="open-pack-button" onclick="openPackPage()">
+          ABRÍ EL SOBRE
+        </button>
+      </div>
+
+      <div class="mini-player" id="miniPlayer">
+        <div class="mini-player-top">
+          <div class="mini-player-cover-wrap">
+            <img class="mini-player-cover" id="miniCover" alt="" onerror="miniPlayerImageFallback(this)">
+            <span class="mini-player-playing-dot"></span>
+          </div>
+          <div class="mini-player-info">
+            <button type="button" id="miniNowTitle" class="mini-player-title" onclick="openPlaylist()"></button>
+            <div class="mini-player-meta">
+              <div class="mini-player-added">
+                <img class="mini-player-added-avatar" id="miniAddedAvatar" alt="" onerror="miniPlayerImageFallback(this)">
+                <span id="miniAddedText"></span>
+              </div>
+              <div class="mini-player-eq" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="mini-player-controls">
+            <button type="button" class="mini-player-btn" onclick="playlistPrev()" aria-label="Anterior"><img src="deco/anterior.png" alt="Anterior"></button>
+            <button type="button" id="miniPlayBtn" class="mini-player-btn mini-player-play" onclick="playlistToggle()" aria-label="Reproducir"><img id="miniPlayIcon" src="deco/play.png" alt="Play"></button>
+            <button type="button" class="mini-player-btn" onclick="playlistNext()" aria-label="Siguiente"><img src="deco/siguiente.png" alt="Siguiente"></button>
+          </div>
+        </div>
+        <div class="mini-player-progress-row">
+          <span class="mini-player-time" id="miniCurrentTime">0:00</span>
+          <div class="mini-player-progress" id="miniProgress" onclick="playlistSeek(event)"><div class="mini-player-progress-fill" id="miniProgressFill"></div></div>
+          <span class="mini-player-time" id="miniDuration">0:00</span>
+        </div>
+        <div class="mini-player-bottom">
+          <div class="mini-player-volume-row">
+            <span class="mini-player-vol-icon" id="miniVolumeIcon"><img id="miniVolumeImg" src="deco/medio.png" alt="Vol"></span>
+            <input type="range" id="miniVolume" class="mini-player-volume" min="0" max="1" step="0.05" value="0.45" oninput="playlistSetVolume(this.value)">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="packPage" class="page">
+    <div class="topbar">
+      <button class="home-button" onclick="goHome()"><img src="deco/home.png" alt="Inicio"></button>
+      <div class="page-title">ABRÍ EL SOBRE</div>
+      <div></div>
+    </div>
+
+    <div id="packFlash"></div>
+    <div class="pack-area">
+      <div id="packWrapper" class="pack-wrapper">
+        <div class="pack-glow"></div>
+        <img
+          class="pack-image"
+          src="imagenes/nexuspack.jpg"
+          alt="Sobre NEXUS"
+          draggable="false"
+        >
+      </div>
+      <p id="packHintText" class="pack-hint">TOCA PARA ABRIR</p>
+    </div>
+  </section>
+
+  <section id="revealPage" class="page">
+    <div class="reveal-content">
+      <div class="reveal-section-title">NEXUS COLLECTION</div>
+      <div id="revealCardContainer" class="reveal-card-container"></div>
+      <div id="returnMessage" class="return-message">TOCÁ LA CARTA PARA DESCUBRIRLA</div>
+    </div>
+  </section>
+
+  <section id="albumPage" class="page">
+    <div class="topbar">
+      <button class="home-button" onclick="goHome()"><img src="deco/home.png" alt="Inicio"></button>
+      <div class="page-title">NEXUS COLLECTION</div>
+      <div></div>
+    </div>
+
+    <div class="collection-page-heading">
+      <div class="collection-page-kicker">ARCHIVO DE PIEZAS</div>
+      <div id="bookRarityLabel">TODAS LAS VARIANTES</div>
+      <div id="bookRarityCount" class="collection-page-count"></div>
+    </div>
+
+    <div class="album-tabs" id="albumVariantTabs">
+      <button type="button" class="tab active" data-rarity="all" onclick="setAlbumRarity('all')">TODAS</button>
+      <button type="button" class="tab" data-rarity="Oro" onclick="setAlbumRarity('Oro')">ORO</button>
+      <button type="button" class="tab" data-rarity="Platino" onclick="setAlbumRarity('Platino')">PLATINO</button>
+      <button type="button" class="tab" data-rarity="Esmeralda" onclick="setAlbumRarity('Esmeralda')">ESMERALDA</button>
+      <button type="button" class="tab" data-rarity="Diamante" onclick="setAlbumRarity('Diamante')">DIAMANTE</button>
+      <button type="button" class="tab" data-rarity="Arcoiris" onclick="setAlbumRarity('Arcoiris')">ARCOÍRIS</button>
+      <button type="button" class="tab" data-rarity="Pastel" onclick="setAlbumRarity('Pastel')">PASTEL</button>
+    </div>
+
+    <div class="book-stage">
+      <button type="button" class="book-nav book-prev" id="bookPrev" onclick="albumPrevPage()" aria-label="Página anterior">‹</button>
+      <div class="book-page" id="bookPage">
+        <div class="book-page-inner">
+          <div class="book-page-header">
+            <span>NEXUS COLLECTION</span>
+            <span id="bookPageLabel">1 / 1</span>
+          </div>
+          <div class="book-spread">
+            <div id="albumGridLeft" class="book-side"></div>
+            <div class="book-spine"></div>
+            <div id="albumGridRight" class="book-side"></div>
+          </div>
+          <div class="book-page-footer">CADA PIEZA ES PARTE DE LA MISMA COLECCIÓN</div>
+        </div>
+      </div>
+      <button type="button" class="book-nav book-next" id="bookNext" onclick="albumNextPage()" aria-label="Página siguiente">›</button>
+    </div>
+
+    <div id="albumBulkActions" class="album-bulk-actions"></div>
+  </section>
+
+  <section id="kioscoPage" class="page">
+    <div class="topbar">
+      <button class="home-button" onclick="goHome()"><img src="deco/home.png" alt="Inicio"></button>
+      <div class="page-title">KIOSCO</div>
+      <div></div>
+    </div>
+    <div class="market-header">
+      <div class="market-timer">OFERTAS · <strong id="kioscoTimer">--:--</strong></div>
+      <button class="refresh-btn" onclick="refreshKioscoOffers()" title="Refrescar ofertas">ACTUALIZAR</button>
+    </div>
+    <div class="market-grid" id="kioscoGrid"></div>
+  </section>
+
+  <section id="statsPage" class="page">
+    <div class="topbar">
+      <button class="home-button" onclick="goHome()"><img src="deco/home.png" alt="Inicio"></button>
+      <div class="page-title">PERFIL</div>
+      <div></div>
+    </div>
+
+    <div id="statsProfile" class="stats-profile"></div>
+
+    <div class="stats-box">
+      <div class="stat">
+        CARTAS CONSEGUIDAS
+        <div id="statObtained" class="stat-number">0</div>
+      </div>
+
+      <div class="stat">
+        REPETIDAS
+        <div id="statDuplicates" class="stat-number">0</div>
+      </div>
+
+      <div class="stat">
+        SOBRES ABIERTOS
+        <div id="statPacks" class="stat-number">0</div>
+      </div>
+
+      <div class="stat">
+        COMPLETADO
+        <div id="statPercentage" class="stat-number">0%</div>
+      </div>
+    </div>
+
+    <div class="achievements-box" style="margin-top:22px">
+      <div class="missions-title">LOGROS</div>
+      <div id="missionsContainer"></div>
+    </div>
+
+    <div class="achievements-box" style="margin-top:14px;text-align:center">
+      <button type="button" class="logout-button" style="width:auto;height:auto;padding:10px 18px;border-radius:12px;font-size:11px;font-weight:900;letter-spacing:.5px;color:#ff8a8a;border-color:#3a2222" onclick="resetProgress()">BORRAR MI PROGRESO</button>
+    </div>
+
+  </section>
+
+  <section id="historyPage" class="page">
+    <div class="topbar">
+      <button class="home-button" onclick="goHome()"><img src="deco/home.png" alt="Inicio"></button>
+      <div class="page-title">HISTORIAL</div>
+      <div></div>
+    </div>
+    <div id="historySummary" class="history-summary"></div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+
+  <section id="playlistPage" class="page">
+    <div class="topbar">
+      <button class="home-button" onclick="goHome()"><img src="deco/home.png" alt="Inicio"></button>
+      <div class="page-title">ÁLBUM MUSICAL</div>
+      <div></div>
+    </div>
+    <div class="music-book-stage">
+      <button type="button" class="music-book-nav" id="musicBookPrev" onclick="musicAlbumPrev()" aria-label="Página anterior">‹</button>
+      <div class="music-book-page">
+        <div class="music-book-inner">
+          <div class="music-book-header">
+            <span>COLECCIÓN MUSICAL · NEXUS</span>
+            <span id="musicBookPageLabel">1 / 1</span>
+          </div>
+          <div class="music-book-spread">
+            <div id="musicGridLeft" class="music-book-side"></div>
+            <div class="music-book-spine"></div>
+            <div id="musicGridRight" class="music-book-side"></div>
+          </div>
+          <div class="music-book-footer">NEXUS · ARCHIVO MUSICAL</div>
+        </div>
+      </div>
+      <button type="button" class="music-book-nav" id="musicBookNext" onclick="musicAlbumNext()" aria-label="Página siguiente">›</button>
+    </div>
+    <div class="playlist-controls">
+      <button type="button" class="playlist-btn" onclick="playlistPrev()" title="Anterior"><img src="deco/anterior.png" alt="Anterior"></button>
+      <button type="button" class="playlist-btn playlist-play" id="playlistPlayBtn" onclick="playlistToggle()" title="Play/Pause"><img id="playlistPlayIcon" src="deco/play.png" alt="Play"></button>
+      <button type="button" class="playlist-btn" onclick="playlistNext()" title="Siguiente"><img src="deco/siguiente.png" alt="Siguiente"></button>
+    </div>
+    <div class="playlist-volume-row">
+      <span class="playlist-vol-label"><img id="playlistVolumeImg" class="deco-icon-sm" src="deco/medio.png" alt="Vol"></span>
+      <input type="range" id="playlistVolume" class="playlist-volume" min="0" max="1" step="0.05" value="0.45" oninput="playlistSetVolume(this.value)">
+    </div>
+  </section>
+
+</div>
+
+<div id="albumHighlight">
+  <div class="highlight-container">
+    <div id="highlightCard" class="highlight-card"></div>
+    <div id="highlightActions"></div>
+    <div class="highlight-info">TOCÁ AFUERA PARA CERRAR</div>
+  </div>
+</div>
+
+<!-- VISOR 360° -->
+<div id="card360Viewer">
+  <div class="card360-stage">
+    <button class="card360-close" onclick="closeCard360()" title="Cerrar">✕</button>
+    <div id="card360Spinner" class="card360-spinner"></div>
+    <div class="card360-hint">TOCÁ AFUERA O EN ✕ PARA CERRAR</div>
+  </div>
+</div>
+
+<!-- POPUP DE LOGROS -->
+<div id="achievementPopup">
+  <div class="achievement-small">LOGRO DESBLOQUEADO</div>
+  <div id="achievementTitle" class="achievement-title"></div>
+  <div id="achievementDescription" class="achievement-description"></div>
+  <div id="achievementReward" class="achievement-reward"></div>
+</div>
+
+<!-- MODAL PIN -->
+<div id="pinModal">
+  <div class="pin-box">
+    <div class="pin-title">INGRESÁ TU PIN</div>
+    <div id="pinUserName" class="pin-user"></div>
+    <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    <div id="pinError" class="pin-error"></div>
+    <div class="pin-actions">
+      <button class="pin-cancel" onclick="closePinModal()">CANCELAR</button>
+      <button class="pin-confirm" onclick="checkPin()">ENTRAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const $=id=>document.getElementById(id);
+const FALLBACK_IMAGE='imagenes/runa.png';
+const safeImage=(src,alt='')=>`<img src="${src}" alt="${alt}" onerror="miniPlayerImageFallback(this)">`;
+const DUST_ICON=`<img class="dust-icon" src="deco/polvocosmico.png" alt="">`;
+const DUST_ICON_SM=`<img class="dust-icon" src="deco/polvocosmico.png" alt="" style="width:12px;height:12px;vertical-align:-2px">`;
+const DICE_ICON=`<img class="market-dice" src="deco/dado.png" alt="">`;
+function volumeIconSrc(v){
+  const n=Number(v);
+  if(n<=0.001) return 'deco/mute.png';
+  if(n<0.34) return 'deco/bajo.png';
+  if(n<0.67) return 'deco/medio.png';
+  return 'deco/alto.png';
+}
+function updateVolumeIcons(v){
+  const src=volumeIconSrc(v);
+  const mini=$('miniVolumeImg');
+  if(mini) mini.src=src;
+  const pl=$('playlistVolumeImg');
+  if(pl) pl.src=src;
+}
+
+/* =========================
+   LOGO NEXUS (runa.png)
+========================= */
+const NEXUS_LOGO_IMG=`<img src="imagenes/runa.png" alt="Runa" onerror="miniPlayerImageFallback(this)">`;
+
+const rawUsers=[
+['Bitia','bitia.jpg','Platino','08 · ENE · 2026'],
+['Donas','donas.jpg','Platino','13 · JUL · 2026'],
+['July','july.jpg','Arcoiris','08 · ENE · 2026'],
+['Fanzell','fanzell.jpg','Diamante','08 · ENE · 2026'],
+['Silvi','silvi.jpg','Pastel','07 · ENE · 2026'],
+['Sol','sol.jpg','Oro','02 · AGO · 2026'],
+['Rayo','rayo.jpg','Arcoiris','10 · ENE · 2026'],
+['Pepe','pepe.jpg','Platino','03 · AGO · 2026'],
+['John Paul','johnpaul.jpg','Oro','23 · JUL · 2026'],
+['Dastin','dastin.jpg','Platino','08 · ENE · 2026'],
+['Cooper','cooper.jpg','Oro','18 · MAR · 2026'],
+['Brunno','brunno.jpg','Oro','11 · AGO · 2026'],
+['Arimar','arimar.jpg','Oro','13 · AGO · 2026'],
+['Aletsu','aletsu.jpg','Platino','31 · JUL · 2026'],
+['Adrian','adrian.jpg','Esmeralda','27 · MAR · 2026'],
+['Joa','joa.jpg','Oro','09 · JUL · 2026'],
+['Mavi','mawi.jpg','Diamante','07 · AGO · 2026'],
+['Sangreal','sangreal.webm','Diamante','13 · ABR · 2026'],
+['¡ kap','kap.jpg','Pastel','05 · ENE · 2026'],
+['Shoyo','shoyo.jpg','Oro','18 · MAR · 2026'],
+['Rodo','rodo.jpg','Esmeralda','11 · JUN · 2026'],
+['Peachy','peachy.png','Pastel','07 · ENE · 2026'],
+['Llami','llami.jpg','Oro','22 · AGO · 2026']
+];
+
+const cards=rawUsers.map((u,i)=>({
+  id:i+1,
+  name:u[0],
+  rarity:u[2],
+  image:'imagenes/'+u[1],
+  memberSince:u[3]
+}));
+
+/* Rareza fija por carta + numeración descendente #023 → #001 */
+(function(){
+  const rarityMap={
+    'Sol':'Oro','John Paul':'Oro','Cooper':'Oro','Brunno':'Oro','Arimar':'Oro','Shoyo':'Oro','Llami':'Oro','Joa':'Oro',
+    'Donas':'Platino','Bitia':'Platino','Pepe':'Platino','Aletsu':'Platino',
+    'Adrian':'Esmeralda','Rodo':'Esmeralda','Mavi':'Esmeralda',
+    'Fanzell':'Diamante','Sangreal':'Diamante','Dastin':'Diamante',
+    'July':'Arcoiris','Rayo':'Arcoiris',
+    'Peachy':'Pastel','Silvi':'Pastel','¡ kap':'Pastel'
+  };
+  /* Orden de numeración: #023 Sol → #001 ¡ kap (como pidió el usuario) */
+  const order=['Sol','John Paul','Cooper','Brunno','Arimar','Shoyo','Llami','Donas','Bitia','Pepe','Dastin','Aletsu','Adrian','Joa','Mavi','Rodo','July','Rayo','Fanzell','Sangreal','Peachy','Silvi','¡ kap'];
+  order.forEach((name,i)=>{
+    const c=cards.find(x=>x.name===name);
+    if(c){
+      c.displayNumber=23-i; // #023 Sol ... #001 ¡ kap
+      c.rarity=rarityMap[name]||c.rarity;
+    }
+  });
+})()
+
+/* PINs de 4 dígitos por perfil */
+const userPins={
+  'Bitia':'NDgyOQ==',
+  'Donas':'MTczNg==',
+  'July':'OTA1MQ==',
+  'Fanzell':'NjY0MA==',
+  'Silvi':'MzI4Nw==',
+  'Sol':'NzkxNA==',
+  'Rayo':'MDU2Mw==',
+  'Pepe':'ODQ3Mg==',
+  'John Paul':'MjE5OA==',
+  'Dastin':'NTMwNg==',
+  'Cooper':'Njg0MQ==',
+  'Brunno':'MzcxOQ==',
+  'Arimar':'OTAyNQ==',
+  'Aletsu':'MTQ2OA==',
+  'Adrian':'Nzc1MA==',
+  'Joa':'NDAzMg==',
+  'Mavi':'ODY5MQ==',
+  'Sangreal':'MjUxNw==',
+  '¡ kap':'NjM4NA==',
+  'Shoyo':'MDE3OQ==',
+  'Rodo':'NTk0Mw==',
+  'Peachy':'NzIwNg==',
+  'Llami':'NDE4NQ=='
+};
+
+
+
+
+/* =========================
+   ESTADO
+========================= */
+
+let currentUser=null;
+let collection={};
+let totalPacks=0;
+let starDust=0;
+let favorites=[];
+let achievements={};
+let missionProgress={
+  open:0,
+  duplicate:0,
+  rare:0,
+  pastel:0
+};
+let packHistory=[];
+let loginStreak=0;
+let lastLoginDate=null;
+let pendingPinUser=null;
+
+let opening=false;
+let revealReady=false;
+let cooldownTimer=null;
+let cooldownPending=false;
+
+/* SONIDO SIEMPRE ON AL INICIAR */
+let soundEnabled=true;
+let audioContext=null;
+
+let forcedCard=null;
+let revealReturnPage='lobby';
+
+let achievementPopupTimer=null;
+let longPressTimer=null;
+let longPressTriggered=false;
+let longPressPointerId=null;
+let lastCardWasNew=false;
+
+
+/* =========================
+   ESTRELLAS
+========================= */
+
+/* Sobre = imagen nexuspack.jpg (sin logo inyectado) */
+
+for(let i=0;i<180;i++){
+  let s=document.createElement('i');
+  s.className='star';
+
+  s.style.left=Math.random()*100+'%';
+  s.style.top=Math.random()*100+'%';
+  s.style.opacity=Math.random()*.8+.2;
+  s.style.animationDuration=5+Math.random()*12+'s';
+
+  $('stars').appendChild(s);
+}
+
+
+/* =========================
+   INTRO
+========================= */
+
+function runScrambleEffect(targetText,elementId){
+
+  const chars='!@#$%^&*()_+-=/*{}[]|<>';
+  const el=document.getElementById(elementId);
+
+  let iteration=0;
+
+  clearInterval(el._scrambleInterval);
+
+  el._scrambleInterval=setInterval(()=>{
+
+    el.innerText=targetText.split("").map((letter,index)=>{
+
+      if(index<iteration)return targetText[index];
+      if(letter===" ")return " ";
+
+      return chars[Math.floor(Math.random()*chars.length)];
+
+    }).join("");
+
+    if(iteration>=targetText.length){
+      clearInterval(el._scrambleInterval);
+    }
+
+    iteration+=1/3;
+
+  },30);
+}
+
+runScrambleEffect("NEXUS COLLECTION","scrambleText");
+
+
+let load=0;
+
+let loadingTimer=setInterval(()=>{
+
+  if(++load>=100){
+
+    clearInterval(loadingTimer);
+
+    $('introSubtitle').classList.add('visible');
+    $('intro').classList.add('ready');
+
+  }
+
+  $('loadingProgress').style.width=load+'%';
+
+},12);
+
+
+$('intro').onclick=()=>{
+
+  if(!$('intro').classList.contains('ready'))return;
+
+  playClick();
+
+  $('intro').classList.add('zoom');
+
+  setTimeout(()=>{
+
+    $('intro').style.display='none';
+    $('app').style.display='block';
+
+    showLogin();
+
+  },1000);
+};
+
+
+/* =========================
+   STORAGE
+========================= */
+
+const storageKey=t=>
+  'nexus_'+t+'_'+encodeURIComponent(currentUser);
+
+const RESET_KEYS=['collection','packs','starDust','favorites','achievements','missions','packHistory','loginStreak','lastLoginDate','nextPack','recyclerFixV1'];
+
+function resetProgress(){
+  if(!confirm('¿Seguro que querés borrar todo tu progreso? Se van a perder tus cartas, logros, polvo cósmico y racha. Esto no se puede deshacer.'))return;
+  RESET_KEYS.forEach(k=>localStorage.removeItem(storageKey(k)));
+  loadProgress();
+  updateProfile();
+  updateLobby();
+  updateFavoriteLobby();
+  renderMissions();
+  showReadyPackButton();
+  playClick();
+}
+
+
+function requestPin(name){
+  pendingPinUser=name;
+  $('pinUserName').textContent=name;
+  $('pinInput').value='';
+  $('pinError').textContent='';
+  $('pinModal').classList.add('active');
+  setTimeout(()=>$('pinInput').focus(),50);
+  playClick();
+}
+
+function closePinModal(){
+  $('pinModal').classList.remove('active');
+  pendingPinUser=null;
+  $('pinInput').value='';
+  $('pinError').textContent='';
+}
+
+function checkPin(){
+  if(!pendingPinUser)return;
+  const entered=$('pinInput').value.trim();
+  let correct='';
+  try{ correct=atob(userPins[pendingPinUser]||''); }catch(e){ correct=''; }
+
+  if(entered===correct){
+    const name=pendingPinUser;
+    closePinModal();
+    loginAs({name:name});
+  }else{
+    $('pinError').textContent='PIN incorrecto';
+    $('pinInput').value='';
+    const box=document.querySelector('.pin-box');
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+    playClick();
+  }
+}
+
+/* Enter en el input del PIN */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && $('pinModal').classList.contains('active')){
+    checkPin();
+  }
+});
+
+function checkDailyReward(){
+  const today=new Date().toISOString().slice(0,10);
+
+  if(lastLoginDate===today)return;
+
+  if(lastLoginDate){
+    const last=new Date(lastLoginDate);
+    const now=new Date(today);
+    const diff=Math.round((now-last)/(1000*60*60*24));
+    loginStreak = diff===1 ? loginStreak+1 : 1;
+  }else{
+    loginStreak=1;
+  }
+
+  lastLoginDate=today;
+
+  const reward=Math.min(15 + (loginStreak-1)*5, 50);
+  starDust+=reward;
+  saveProgress();
+
+  setTimeout(()=>{
+    showAchievement(
+      'Recompensa diaria',
+      `Racha de ${loginStreak} día${loginStreak>1?'s':''}`,
+      `+${reward} `+DUST_ICON_SM
+    );
+  },600);
+}
+
+function loginAs(user){
+
+  currentUser=user.name;
+
+  localStorage.setItem(
+    'nexusCurrentUser',
+    currentUser
+  );
+
+  loadProgress();
+
+  checkDailyReward();
+
+  updateProfile();
+
+  nexusNavIndex=0;
+  updateNexusNav();
+  showPage('lobby');
+
+  updateLobby();
+
+  showReadyPackButton();
+
+  renderMissions();
+
+  updateFavoriteLobby();
+
+  /* sonido vuelve a ON cada inicio de sesión */
+  soundEnabled=true;
+  updateSoundUI();
+
+  playClick();
+}
+
+
+function loadProgress(){
+
+  try{
+    collection=
+      JSON.parse(
+        localStorage.getItem(
+          storageKey('collection')
+        )
+      )||{};
+  }catch{
+    collection={};
+  }
+
+  totalPacks=
+    Number(
+      localStorage.getItem(
+        storageKey('packs')
+      )
+    )||0;
+
+  starDust=
+    Number(
+      localStorage.getItem(
+        storageKey('starDust')
+      )
+    )||0;
+
+  try{
+    favorites=
+      JSON.parse(
+        localStorage.getItem(
+          storageKey('favorites')
+        )
+      )||[];
+  }catch{
+    favorites=[];
+  }
+
+  /* compatibilidad: si quedó guardada más de una favorita de una versión anterior, conservar solo la primera */
+  if(favorites.length>1){
+    favorites=[favorites[0]];
+  }
+
+  try{
+    achievements=
+      JSON.parse(
+        localStorage.getItem(
+          storageKey('achievements')
+        )
+      )||{};
+  }catch{
+    achievements={};
+  }
+
+  try{
+    missionProgress=
+      JSON.parse(
+        localStorage.getItem(
+          storageKey('missions')
+        )
+      )||{open:0,duplicate:0,rare:0,pastel:0};
+  }catch{
+    missionProgress={
+      open:0,
+      duplicate:0,
+      rare:0,
+      pastel:0
+    };
+  }
+
+  /* Migración: la versión anterior contaba conseguir repetidas como reciclaje.
+     Ese progreso era incorrecto, así que se corrige una sola vez por perfil. */
+  const recyclerFixKey=storageKey('recyclerFixV1');
+  if(localStorage.getItem(recyclerFixKey)!=='done'){
+    missionProgress.duplicate=0;
+    delete achievements.recycler;
+    localStorage.setItem(recyclerFixKey,'done');
+  }
+
+  missionProgress.pastel=Number(missionProgress.pastel)||0;
+
+
+
+  try{
+    packHistory=
+      JSON.parse(
+        localStorage.getItem(
+          storageKey('packHistory')
+        )
+      )||[];
+  }catch{
+    packHistory=[];
+  }
+
+  loginStreak=
+    Number(
+      localStorage.getItem(
+        storageKey('loginStreak')
+      )
+    )||0;
+
+  lastLoginDate=
+    localStorage.getItem(
+      storageKey('lastLoginDate')
+    )||null;
+
+}
+
+
+function saveProgress(){
+
+  localStorage.setItem(
+    storageKey('collection'),
+    JSON.stringify(collection)
+  );
+
+  localStorage.setItem(
+    storageKey('packs'),
+    totalPacks
+  );
+
+  localStorage.setItem(
+    storageKey('starDust'),
+    starDust
+  );
+
+  localStorage.setItem(
+    storageKey('favorites'),
+    JSON.stringify(favorites)
+  );
+
+  localStorage.setItem(
+    storageKey('achievements'),
+    JSON.stringify(achievements)
+  );
+
+  localStorage.setItem(
+    storageKey('missions'),
+    JSON.stringify(missionProgress)
+  );
+
+  localStorage.setItem(
+    storageKey('packHistory'),
+    JSON.stringify(packHistory)
+  );
+
+  localStorage.setItem(
+    storageKey('loginStreak'),
+    loginStreak
+  );
+
+  localStorage.setItem(
+    storageKey('lastLoginDate'),
+    lastLoginDate
+  );
+
+  updateDustUI();
+
+}
+
+
+function updateDustUI(){
+
+  $('starDustAmount').textContent=starDust;
+
+}
+
+
+/* =========================
+   USUARIOS
+========================= */
+
+function renderUsers(){
+
+  let query=
+    $('userSearch').value
+    .toLowerCase()
+    .trim();
+
+  $('userList').innerHTML=
+    [...rawUsers]
+    .sort((a,b)=>a[0].localeCompare(b[0],'es',{sensitivity:'base'}))
+    .filter(u=>
+      u[0].toLowerCase().includes(query)
+    )
+    .map(u=>`
+
+      <button
+        class="user-option"
+        onclick="requestPin('${u[0]}')"
+      >
+
+        <img
+          class="user-avatar"
+          src="imagenes/${u[1]}" onerror="miniPlayerImageFallback(this)"
+        >
+
+        <span class="user-name">
+          ${u[0]}
+        </span>
+
+      </button>
+
+    `)
+    .join('');
+
+}
+
+
+$('userSearch').oninput=renderUsers;
+
+
+function showPage(id){
+
+  const changePage=()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const target=$(id);
+    if(!target)return;
+    target.classList.add('active');
+
+    /* Perfil superior + favorita solo en Inicio. El perfil sigue accesible
+       desde el avatar, pero ya no ocupa un lugar en la ruleta. */
+    if(id === 'lobby'){
+      if($('nexusNavList') && !$('nexusNavList').children.length) initNexusNav();
+      $('profileWrapper').classList.remove('hidden');
+      updateFavoriteLobby();
+    }else{
+      $('profileWrapper').classList.add('hidden');
+      $('favoriteLobby').classList.remove('visible');
+    }
+  };
+
+  const current=document.querySelector('.page.active');
+  if(current && current.id===id){
+    changePage();
+    return;
+  }
+
+  /* Sin transición al abrir sobre / revelar carta */
+  if(id==='packPage' || id==='revealPage'){
+    changePage();
+    return;
+  }
+
+  const transition=$('routeTransition');
+  if(!transition){
+    changePage();
+    return;
+  }
+
+  transition.classList.remove('play');
+  void transition.offsetWidth;
+  transition.classList.add('play');
+  setTimeout(changePage,700);
+  setTimeout(()=>transition.classList.remove('play'),2500);
+}
+
+
+/* =========================
+   NAVEGACIÓN VERTICAL
+========================= */
+const nexusNavItems=[
+  {label:'COLECCIÓN',action:()=>{showPage('albumPage');renderAlbum();}},
+  {label:'KIOSCO',action:()=>{showPage('kioscoPage');renderKiosco();}},
+  {label:'HISTORIAL',action:()=>{showPage('historyPage');renderHistory();}},
+  {label:'PLAYLIST',action:()=>openPlaylist()},
+];
+let nexusNavIndex=0;
+let nexusNavTouchY=null;
+
+function renderNexusNav(){
+  const list=$('nexusNavList');
+  if(!list)return;
+  list.innerHTML=nexusNavItems.map((item,i)=>`<button class="nexus-nav-item" data-index="${i}" onclick="activateNexusNav(${i},true)">${item.label}</button>`).join('');
+  const items=list.querySelectorAll('.nexus-nav-item');
+  updateNexusNav();
+}
+
+function updateNexusNav(){
+  const items=document.querySelectorAll('.nexus-nav-item');
+  items.forEach((el,i)=>{
+    const d=i-nexusNavIndex;
+    const abs=Math.abs(d);
+    const y=d*64;
+    el.style.transform=`translate(-50%,calc(-50% + ${y}px)) scale(${i===nexusNavIndex?1:Math.max(.72,1-abs*.11)})`;
+    el.classList.toggle('is-active',i===nexusNavIndex);
+    el.classList.toggle('is-near',abs===1);
+    el.style.zIndex=100-abs;
+  });
+}
+
+function activateNexusNav(index,execute=false){
+  nexusNavIndex=(index+nexusNavItems.length)%nexusNavItems.length;
+  updateNexusNav();
+  playClick();
+  if(execute){setTimeout(()=>nexusNavItems[nexusNavIndex].action(),80);}
+}
+
+function moveNexusNav(delta){activateNexusNav(nexusNavIndex+delta,false);}
+
+let nexusNavWheelLock=false;
+let nexusNavWheelPending=0;
+const NEXUS_NAV_WHEEL_COOLDOWN=280; /* separación entre pasos: fluido pero sin disparar en cadena */
+const NEXUS_NAV_WHEEL_DEADZONE=6;   /* ignora el ruido mínimo del trackpad */
+
+function nexusNavWheelStep(){
+  if(Math.abs(nexusNavWheelPending)>=NEXUS_NAV_WHEEL_DEADZONE){
+    moveNexusNav(nexusNavWheelPending>0?1:-1);
+    nexusNavWheelPending=0;
+    nexusNavWheelLock=true;
+    setTimeout(nexusNavWheelRelease,NEXUS_NAV_WHEEL_COOLDOWN);
+  }else{
+    nexusNavWheelLock=false;
+  }
+}
+function nexusNavWheelRelease(){
+  nexusNavWheelLock=false;
+  nexusNavWheelStep(); /* si se siguió scrolleando durante el cooldown, ese gesto no se pierde */
+}
+
+function initNexusNav(){
+  renderNexusNav();
+  const nav=$('nexusNav');
+  if(!nav)return;
+  nav.addEventListener('wheel',e=>{
+    e.preventDefault();
+    nexusNavWheelPending+=e.deltaY;
+    if(!nexusNavWheelLock)nexusNavWheelStep();
+  },{passive:false});
+  nav.addEventListener('touchstart',e=>{nexusNavTouchY=e.touches[0]?.clientY??null;},{passive:true});
+  nav.addEventListener('touchmove',e=>{
+    if(nexusNavTouchY===null)return;
+    const y=e.touches[0]?.clientY??nexusNavTouchY;
+    const dy=nexusNavTouchY-y;
+    if(Math.abs(dy)>70){moveNexusNav(dy>0?1:-1);nexusNavTouchY=y;}
+  },{passive:true});
+  nav.addEventListener('touchend',()=>{nexusNavTouchY=null;});
+  /* Navegación al pasar el cursor — con cooldown para evitar saltos en cadena */
+  const list=$('nexusNavList');
+  let nexusHoverLock=false;
+  if(list){
+    list.addEventListener('mouseover',e=>{
+      if(nexusHoverLock)return;
+      const btn=e.target.closest('.nexus-nav-item');
+      if(!btn)return;
+      const idx=Number(btn.dataset.index);
+      if(Number.isNaN(idx) || idx===nexusNavIndex)return;
+      nexusHoverLock=true;
+      activateNexusNav(idx,false);
+      setTimeout(()=>{nexusHoverLock=false;},220);
+    });
+  }
+  document.addEventListener('keydown',e=>{
+    if(!$('lobby')?.classList.contains('active'))return;
+    if(e.key==='ArrowDown'){e.preventDefault();moveNexusNav(1);}
+    if(e.key==='ArrowUp'){e.preventDefault();moveNexusNav(-1);}
+    if(e.key==='Enter'){e.preventDefault();nexusNavItems[nexusNavIndex].action();}
+  });
+}
+
+
+function showLogin(){
+
+  showPage('loginPage');
+
+  $('profileWrapper')
+    .classList
+    .add('hidden');
+
+  renderUsers();
+
+}
+
+
+function logout(){
+
+  playClick();
+
+  if(!confirm('¿Salir?'))return;
+
+  clearInterval(cooldownTimer);
+
+  currentUser=null;
+
+  showLogin();
+
+}
+
+
+function goHome(){
+
+  playClick();
+
+  nexusNavIndex=0;
+  updateNexusNav();
+  showPage('lobby');
+
+  updateLobby();
+
+  renderMissions();
+
+  updateFavoriteLobby();
+
+  cooldownPending
+    ?(
+      cooldownPending=false,
+      startCooldown()
+    )
+    :showReadyPackButton();
+
+}
+
+
+function openPackPage(returnPage='lobby'){
+
+  revealReturnPage=returnPage;
+
+  playClick();
+  resetPackClickState();
+
+  const packImg=document.querySelector('#packWrapper .pack-image');
+  if(packImg){
+    packImg.src='imagenes/nexuspack.jpg';
+    packImg.alt='Sobre NEXUS';
+    packImg.onerror=()=>miniPlayerImageFallback(packImg);
+  }
+
+  showPage('packPage');
+
+}
+
+
+function updateLobby(){
+
+  let n=
+    Object.keys(collection).length;
+
+  $('collectionCount').textContent=
+    `${n} / ${cards.length}`;
+
+  $('progressFill').style.width=
+    (n/cards.length*100)+'%';
+
+  $('lobbyUser').innerHTML=
+    'PERFIL: <strong>'+currentUser+'</strong>'+
+    (loginStreak>0 ? ' · RACHA: <strong>'+loginStreak+'</strong> <img class="streak-icon" src="deco/fire.png" alt="">' : '');
+
+}
+
+
+function updateProfile(){
+
+  let u=
+    rawUsers.find(
+      x=>x[0]===currentUser
+    );
+
+  if(!u)return;
+
+  $('profileName').textContent=u[0];
+
+  $('profileAvatar').src='imagenes/'+u[1];
+  $('profileAvatar').onerror=()=>miniPlayerImageFallback($('profileAvatar'));
+
+  $('profileWrapper')
+    .classList
+    .remove('hidden');
+
+  updateDustUI();
+
+}
+
+
+/* =========================
+   SONIDO
+========================= */
+
+function ensureAudio(){
+
+  if(!audioContext){
+
+    audioContext=
+      new(
+        window.AudioContext||
+        window.webkitAudioContext
+      )();
+
+  }
+
+  if(audioContext.state==='suspended'){
+    audioContext.resume();
+  }
+
+}
+
+
+function tone(
+  f,
+  d,
+  t='sine',
+  g=.03,
+  delay=0
+){
+
+  if(!soundEnabled)return;
+
+  ensureAudio();
+
+  setTimeout(()=>{
+
+    let o=
+      audioContext.createOscillator();
+
+    let v=
+      audioContext.createGain();
+
+    o.type=t;
+
+    o.frequency.value=f;
+
+    v.gain.value=g;
+
+    o.connect(v);
+
+    v.connect(
+      audioContext.destination
+    );
+
+    o.start();
+
+    v.gain.exponentialRampToValueAtTime(
+      .0001,
+      audioContext.currentTime+d
+    );
+
+    o.stop(
+      audioContext.currentTime+d
+    );
+
+  },delay*1000);
+
+}
+
+
+function playClick(){
+
+  if(!soundEnabled)return;
+
+  ensureAudio();
+
+  tone(
+    800,
+    .04,
+    'square',
+    .015
+  );
+
+}
+
+
+function playAchievementSound(){
+
+  if(!soundEnabled)return;
+
+  ensureAudio();
+
+  tone(523,.15,'sine',.025);
+  tone(659,.18,'sine',.025,.08);
+  tone(784,.22,'sine',.03,.16);
+  tone(1046,.35,'sine',.035,.26);
+
+}
+
+function playEpicEffect(){
+  /* Temblor suave de pantalla + sonido extra solo para Arcoíris/Pastel */
+  document.body.style.transition='transform .08s';
+  let i=0;
+  const shake=setInterval(()=>{
+    const x=(Math.random()-0.5)*10;
+    const y=(Math.random()-0.5)*8;
+    document.body.style.transform=`translate(${x}px,${y}px)`;
+    if(++i>12){
+      clearInterval(shake);
+      document.body.style.transform='';
+    }
+  },40);
+
+  if(soundEnabled){
+    ensureAudio();
+    tone(880,.2,'triangle',.04);
+    tone(1108,.25,'triangle',.04,.12);
+    tone(1320,.35,'sine',.05,.25);
+  }
+}
+
+
+function playSound(t){
+
+  if(!soundEnabled)return;
+
+  ensureAudio();
+
+  if(t==='open'){
+
+    tone(180,.1,'sine',.03);
+    tone(260,.13,'sine',.025,.08);
+    tone(380,.18,'sine',.025,.16);
+
+    return;
+  }
+
+
+  if(t==='card'){
+
+    tone(523,.16);
+    tone(659,.2,'sine',.025,.08);
+    tone(784,.25,'sine',.02,.16);
+
+  }
+
+}
+
+
+function updateSoundUI(){
+
+  const img=$('soundButtonImg');
+  if(img){
+    img.src=soundEnabled?'deco/musicon.png':'deco/musicoff.png';
+    img.alt=soundEnabled?'ON':'OFF';
+  }
+
+  $('soundButton')
+    .classList
+    .toggle(
+      'on',
+      soundEnabled
+    );
+
+  $('soundLabel').textContent=
+    soundEnabled?'ON':'OFF';
+
+}
+
+
+function toggleSound(){
+
+  soundEnabled=!soundEnabled;
+
+  updateSoundUI();
+
+  if(soundEnabled){
+    ensureAudio();
+    playClick();
+  }
+
+}
+
+
+updateSoundUI();
+
+
+/* =========================
+   SCRAMBLE + CLICKS
+========================= */
+
+document.addEventListener(
+  'click',
+  e=>{
+
+    if(
+      e.target.closest(
+        'button,.tab,.user-option,.pack-wrapper'
+      )
+    ){
+      playClick();
+    }
+
+  }
+);
+
+
+const rarityClass=r=>
+  r
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g,'');
+
+
+/* =========================
+   CARTAS
+========================= */
+
+function randomCard(){
+  if(forcedCard){
+    const c=forcedCard;
+    forcedCard=null;
+    return c;
+  }
+  return cards[Math.floor(Math.random()*cards.length)];
+}
+
+
+/* =========================
+   APERTURA DEL SOBRE
+   Un clic/tap: shake intenso -> destello -> recompensa.
+========================= */
+
+let packClickTimer=null;
+
+function resetPackClickState(){
+  if(packClickTimer){clearTimeout(packClickTimer);packClickTimer=null;}
+  const packWrap=$('packWrapper');
+  if(packWrap){
+    packWrap.classList.remove('shake-open','finalizing');
+    packWrap.style.pointerEvents='';
+  }
+  const flash=$('packFlash');
+  if(flash)flash.classList.remove('active');
+  const hint=$('packHintText');
+  if(hint){hint.textContent='TOCÁ PARA ABRIR';hint.classList.remove('hidden');}
+}
+
+function handlePackClick(e){
+  if(e)e.preventDefault();
+  if(opening||!currentUser)return;
+  const packWrap=$('packWrapper');
+  if(!packWrap)return;
+
+  opening=true;
+  revealReady=false;
+  packWrap.style.pointerEvents='none';
+  packWrap.classList.remove('shake-open','finalizing');
+  void packWrap.offsetWidth;
+  packWrap.classList.add('shake-open');
+  $('packHintText')?.classList.add('hidden');
+  playSound('open');
+
+  const flash=$('packFlash');
+  if(flash){
+    flash.classList.remove('active');
+    void flash.offsetWidth;
+    setTimeout(()=>flash.classList.add('active'),360);
+  }
+
+  setTimeout(()=>{
+    totalPacks++;
+    missionProgress.open++;
+    checkAchievements();
+    saveProgress();
+    showReveal(randomCard());
+    packWrap.classList.remove('shake-open');
+    packWrap.style.pointerEvents='';
+    opening=false;
+  },780);
+}
+
+function initPackGestures(){
+  const packWrap=$('packWrapper');
+  if(!packWrap)return;
+  packWrap.addEventListener('click',handlePackClick);
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initPackGestures);
+}else{
+  initPackGestures();
+}
+
+
+/* =========================
+   REVEAL
+========================= */
+
+function formatCardDate(memberSince){
+  const months={ENE:'01',FEB:'02',MAR:'03',ABR:'04',MAY:'05',JUN:'06',JUL:'07',AGO:'08',SEP:'09',OCT:'10',NOV:'11',DIC:'12'};
+  const m=String(memberSince||'').match(/(\d{1,2})\s*[·.-]\s*([A-ZÁÉÍÓÚ]+)\s*[·.-]\s*(\d{4})/i);
+  if(!m)return {day:'--',month:'--',year:'----'};
+  const monthKey=m[2].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().slice(0,3);
+  return {day:String(m[1]).padStart(2,'0'),month:months[monthKey]||'--',year:m[3]};
+}
+
+function rarityClassName(r){
+  return 'rarity-'+(r||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function buildDoubleCardHTML(card,initialBack=false,mode='viewer'){
+  const fav=favorites.includes(card.id);
+  const photo=card.image||FALLBACK_IMAGE;
+  const isVideo=/\.(webm|mp4|mov)$/i.test(photo);
+  const media=isVideo
+    ? `<video class="figu-photo" src="${photo}" autoplay muted loop playsinline></video>`
+    : `<img class="figu-photo" src="${photo}" alt="${card.name}" onerror="miniPlayerImageFallback(this)">`;
+  const date=formatCardDate(card.memberSince);
+  const rClass=rarityClassName(card.rarity);
+  return `
+    <div class="double-card-scene ${initialBack?'is-flipped':''} ${mode==='reveal'?'reveal-double-card':''}" data-card-id="${card.id}">
+      <div class="double-card-face double-card-front card figu-card ${fav?'favorite':''}">
+        ${media}
+        <div class="figu-front-accent"></div>
+        <img class="figu-front-mark" src="imagenes/runa.png" alt="">
+        <div class="figu-front-id">#${String(card.displayNumber).padStart(3,'0')}</div>
+        <div class="figu-front-name">${card.name}</div>
+        <div class="figu-front-rarity ${rClass}">${card.rarity||''}</div>
+        <button class="favorite-button ${fav?'active':''}" onclick="toggleFavorite(${card.id},event)" title="Marcar como favorita">${fav?'★':'☆'}</button>
+      </div>
+      <div class="double-card-face double-card-back card figu-card">
+        <div class="figu-back-content">
+          <div class="figu-back-nexus">NEXUS</div>
+          <div class="figu-back-collection">COLLECTION</div>
+          <img class="figu-back-rune" src="imagenes/runa.png" alt="Runa">
+          <div class="figu-back-since">SINCE</div>
+          <div class="figu-back-date"><span>${date.day}</span><i>|</i><span>${date.month}</span><i>|</i><span>${date.year}</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* Transform combinado: base de giro (frente/dorso) + inclinación del cursor */
+function doubleCardBaseTransform(scene,rx=0,ry=0){
+  const flip=scene.classList.contains('is-flipped')?180:0;
+  return `perspective(1000px) rotateY(${flip}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
+}
+
+function updateDoubleCardHolo(scene,clientX,clientY){
+  const r=scene.getBoundingClientRect();
+  const x=clientX-r.left, y=clientY-r.top;
+  const rx=(y-r.height/2)/12;
+  const ry=-(x-r.width/2)/12;
+  scene.style.transition='transform .12s ease';
+  scene.style.transform=doubleCardBaseTransform(scene,rx,ry);
+  scene.style.setProperty('--holo-x',`${x/r.width*100}%`);
+  scene.style.setProperty('--holo-y',`${y/r.height*100}%`);
+  scene.style.setProperty('--holo-opacity','1');
+}
+
+function resetDoubleCardHolo(scene){
+  scene.style.transition='transform .35s ease';
+  scene.style.transform=doubleCardBaseTransform(scene,0,0);
+  scene.style.setProperty('--holo-opacity','0');
+}
+
+function attachDoubleCardHolo(scene){
+  scene.onmousemove=e=>{
+    if(e.target.closest('button'))return;
+    updateDoubleCardHolo(scene,e.clientX,e.clientY);
+  };
+  scene.onmouseleave=()=>resetDoubleCardHolo(scene);
+  scene.ontouchmove=e=>{
+    const t=e.touches[0];
+    if(t)updateDoubleCardHolo(scene,t.clientX,t.clientY);
+  };
+  scene.ontouchend=()=>resetDoubleCardHolo(scene);
+  scene.ontouchcancel=()=>resetDoubleCardHolo(scene);
+}
+
+function wireDoubleCard(scene,options={}){
+  if(!scene)return;
+  const {onFlip,lockAfterFlip=false}=options;
+  attachDoubleCardHolo(scene);
+  scene.onclick=e=>{
+    if(e.target.closest('button'))return;
+    if(scene.dataset.locked==='1')return;
+    const wasFlipped=scene.classList.contains('is-flipped');
+    scene.classList.toggle('is-flipped');
+    scene.style.transition='transform .75s cubic-bezier(.2,.8,.2,1)';
+    scene.style.transform=doubleCardBaseTransform(scene,0,0);
+    if(lockAfterFlip){
+      scene.dataset.locked='1';
+      scene.style.cursor='default';
+    }
+    if(wasFlipped&&onFlip)onFlip();
+  };
+}
+
+function showReveal(card){
+  showPage('revealPage');
+  $('revealCardContainer').innerHTML=buildDoubleCardHTML(card,true,'reveal');
+  const scene=$('revealCardContainer').querySelector('.double-card-scene');
+  revealReady=true;
+  $('returnMessage').classList.add('visible');
+  wireDoubleCard(scene,{
+    lockAfterFlip:true,
+    onFlip:()=>{
+      const container=$('revealCardContainer');
+      container.classList.remove('card-impact');
+      void container.offsetWidth;
+      container.classList.add('card-impact');
+      spawnConfetti(container);
+      showFinalCard(card);
+      $('returnMessage').textContent='TOCÁ DE NUEVO PARA VOLVER';
+      playSound('card');
+    }
+  });
+}
+
+function showFinalCard(card){
+  const isNew=!(collection[card.id]||0);
+  collection[card.id]=(collection[card.id]||0)+1;
+
+  checkAchievements();
+
+  packHistory.unshift({
+    id:card.id,
+    name:card.name,
+    rarity:card.rarity,
+    image:card.image,
+    isNew:isNew,
+    source: pendingVariantRarity ? 'kiosco' : 'sobre',
+    at:Date.now(),
+    packNum:totalPacks
+  });
+  pendingVariantRarity=null;
+  if(packHistory.length>40)packHistory=packHistory.slice(0,40);
+  lastCardWasNew=isNew;
+  saveProgress();
+}
+
+function spawnConfetti(container){
+  if(!container)return;
+  container.querySelectorAll('.confetti-burst').forEach(x=>x.remove());
+  const burst=document.createElement('div');
+  burst.className='confetti-burst';
+  for(let i=0;i<70;i++){
+    const p=document.createElement('span');
+    const angle=Math.random()*Math.PI*2;
+    const distance=90+Math.random()*260;
+    const dx=Math.cos(angle)*distance;
+    const dy=Math.sin(angle)*distance-40-Math.random()*60;
+    const fall=140+Math.random()*170;
+    p.style.setProperty('--dx',`${dx}px`);
+    p.style.setProperty('--dy',`${dy}px`);
+    p.style.setProperty('--fall',`${fall}px`);
+    p.style.setProperty('--rot',`${Math.random()*900-450}deg`);
+    p.style.setProperty('--scale',(0.6+Math.random()*0.8).toFixed(2));
+    p.style.animationDelay=`${Math.random()*90}ms`;
+    p.style.animationDuration=`${1.1+Math.random()*0.6}s`;
+    if(Math.random()<0.35)p.classList.add('confetti-round');
+    burst.appendChild(p);
+  }
+  container.appendChild(burst);
+  setTimeout(()=>burst.remove(),2000);
+}
+
+
+$('revealPage').onclick=e=>{
+  if(e.target.closest('.double-card-scene'))return;
+  if(!revealReady)return;
+  opening=false;
+  revealReady=false;
+  if(revealReturnPage==='kioscoPage'){
+    pendingVariantRarity=null;
+    showPage('kioscoPage');
+    renderKiosco();
+  }else{
+    cooldownPending=true;
+    goHome();
+  }
+};
+
+
+/* =========================
+   HTML CARTA
+========================= */
+
+function getCardHTML(card,withAction=false,extraClass='',isNew=false){
+  const fav=favorites.includes(card.id);
+  const photo=card.image||FALLBACK_IMAGE;
+  const isVideo=/\.(webm|mp4|mov)$/i.test(photo);
+  const media=isVideo
+    ? `<video class="figu-photo" src="${photo}" autoplay muted loop playsinline></video>`
+    : `<img class="figu-photo" src="${photo}" alt="${card.name}" onerror="miniPlayerImageFallback(this)">`;
+  const rClass=rarityClassName(card.rarity);
+
+  return `
+    <div class="card figu-card ${extraClass} ${fav?'favorite':''}" data-id="${card.id}">
+      ${media}
+      <div class="figu-front-accent"></div>
+      <img class="figu-front-mark" src="imagenes/runa.png" alt="">
+      <div class="figu-front-id">#${String(card.displayNumber).padStart(3,'0')}</div>
+      <div class="figu-front-name">${card.name}</div>
+      <div class="figu-front-rarity ${rClass}">${card.rarity||''}</div>
+      <button class="favorite-button ${fav?'active':''}" onclick="toggleFavorite(${card.id},event)" title="Marcar como favorita">${fav?'★':'☆'}</button>
+      ${isNew?'<div class="card-new-badge">NUEVA PIEZA</div>':''}
+      ${withAction?`<button class="action-button" onclick="event.stopPropagation();viewCardInAlbum(${card.id})">VER EN COLECCIÓN</button>`:''}
+    </div>`;
+}
+
+
+/* =========================
+   FAVORITOS
+========================= */
+
+function toggleFavorite(id,event){
+
+  if(event){
+    event.stopPropagation();
+  }
+
+  /* SOLO UNA carta favorita a la vez: si ya era la favorita, se desmarca;
+     si era otra, la anterior se reemplaza automáticamente por la nueva. */
+  favorites=
+    favorites.includes(id)
+    ?[]
+    :[id];
+
+  saveProgress();
+
+  renderMissions();
+
+  updateFavoriteLobby();
+
+  if($('albumPage').classList.contains('active')) renderAlbum(true);
+
+  /* Si se marca desde la carta recién revelada, actualizar el ícono
+     en el acto sin reconstruir la carta doble (evita romper el giro/lock). */
+  if($('revealPage').classList.contains('active')){
+    const front=$('revealCardContainer').querySelector('.double-card-front');
+    if(front){
+      const isFav=favorites.includes(id);
+      const btn=front.querySelector('.favorite-button');
+      if(btn){
+        btn.classList.toggle('active',isFav);
+        btn.textContent=isFav?'★':'☆';
+      }
+      front.classList.toggle('favorite',isFav);
+    }
+  }
+
+  /* Mismo criterio para el visor de carta ampliada del álbum (card360). */
+  if($('card360Viewer').classList.contains('active')){
+    const front=$('card360Spinner').querySelector('.double-card-front');
+    if(front){
+      const isFav=favorites.includes(id);
+      const btn=front.querySelector('.favorite-button');
+      if(btn){
+        btn.classList.toggle('active',isFav);
+        btn.textContent=isFav?'★':'☆';
+      }
+      front.classList.toggle('favorite',isFav);
+    }
+  }
+
+  /* Si la favorita se cambia desde la carta ampliada del álbum,
+     actualizar también esa misma carta en pantalla. Antes solo se
+     actualizaba el álbum y la carta ampliada quedaba con el estado
+     visual anterior hasta volver al inicio. */
+  if($('albumHighlight').classList.contains('active')){
+    let highlightedCard=cards.find(c=>c.id===id);
+    if(highlightedCard){
+      $('highlightCard').innerHTML=getCardHTML(highlightedCard);
+      attachHoloEffect();
+    }
+  }
+
+}
+
+
+function updateFavoriteLobby(){
+
+  let favorite=
+    favorites.find(
+      id=>collection[id]>0
+    );
+
+  if(!favorite){
+
+    $('favoriteLobby')
+      .classList
+      .remove('visible');
+
+    $('favoriteLobbyCard')
+      .innerHTML='';
+
+    return;
+  }
+
+  let card=
+    cards.find(
+      c=>c.id===favorite
+    );
+
+  if(!card)return;
+
+  $('favoriteLobby')
+    .classList
+    .add('visible');
+
+  $('favoriteLobbyCard').innerHTML=
+    getCardHTML(card);
+
+}
+
+
+/* =========================
+   HOLO
+========================= */
+
+function updateHoloFromPoint(card,clientX,clientY){
+
+  let r=
+    card.getBoundingClientRect();
+
+  let x=
+    clientX-r.left;
+
+  let y=
+    clientY-r.top;
+
+  let rx=
+    (y-r.height/2)/10;
+
+  let ry=
+    -(x-r.width/2)/10;
+
+  card.style.transform=
+    `perspective(1000px)
+     rotateX(${rx}deg)
+     rotateY(${ry}deg)`;
+
+  card.style.setProperty(
+    '--holo-x',
+    `${x/r.width*100}%`
+  );
+
+  card.style.setProperty(
+    '--holo-y',
+    `${y/r.height*100}%`
+  );
+
+  card.style.setProperty(
+    '--holo-opacity',
+    '1'
+  );
+
+}
+
+function resetHolo(card){
+
+  card.style.transform=
+    'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+
+  card.style.setProperty(
+    '--holo-opacity',
+    '0'
+  );
+
+}
+
+function attachHoloEffect(){
+
+  document
+    .querySelectorAll(
+      '.card:not(.favorite-card-wrap .card):not(.double-card-face)'
+    )
+    .forEach(card=>{
+
+      /* PC: seguimiento con el mouse */
+      card.onmousemove=e=>{
+        updateHoloFromPoint(card,e.clientX,e.clientY);
+      };
+
+      card.onmouseleave=()=>{
+        resetHolo(card);
+      };
+
+      /* Celular / táctil: mismo movimiento dinámico al deslizar el dedo sobre la carta */
+      card.ontouchstart=e=>{
+        let t=e.touches[0];
+        if(t)updateHoloFromPoint(card,t.clientX,t.clientY);
+      };
+
+      card.ontouchmove=e=>{
+        let t=e.touches[0];
+        if(t)updateHoloFromPoint(card,t.clientX,t.clientY);
+      };
+
+      card.ontouchend=()=>{
+        resetHolo(card);
+      };
+
+      card.ontouchcancel=()=>{
+        resetHolo(card);
+      };
+
+    });
+
+}
+
+
+/* =========================
+   COLECCIÓN — todas las piezas juntas
+========================= */
+const ALBUM_PER_PAGE=8;
+let albumPageIndex=0;
+let albumPageCount=1;
+let albumRarityFilter='all';
+
+function setAlbumRarity(rarity){
+  albumRarityFilter=rarity;
+  albumPageIndex=0;
+
+  document.querySelectorAll('#albumVariantTabs .tab').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.rarity===rarity);
+  });
+
+  renderAlbum(false);
+  playClick();
+}
+
+function albumPrevPage(){
+  if(albumPageIndex<=0)return;
+  albumPageIndex--;
+  renderAlbum(true);
+  playClick();
+}
+
+function albumNextPage(){
+  if(albumPageIndex>=albumPageCount-1)return;
+  albumPageIndex++;
+  renderAlbum(true);
+  playClick();
+}
+
+function renderAlbum(keepPage){
+  if(!keepPage)albumPageIndex=0;
+
+  const filtered=cards
+    .filter(c=>albumRarityFilter==='all'||c.rarity===albumRarityFilter)
+    .slice()
+    .sort((a,b)=>b.displayNumber-a.displayNumber);
+  albumPageCount=Math.max(1,Math.ceil(filtered.length/ALBUM_PER_PAGE));
+  if(albumPageIndex>albumPageCount-1)albumPageIndex=albumPageCount-1;
+
+  const start=albumPageIndex*ALBUM_PER_PAGE;
+  const pageCards=filtered.slice(start,start+ALBUM_PER_PAGE);
+  const owned=filtered.filter(c=>(collection[c.id]||0)>0).length;
+
+  $('bookRarityLabel').textContent=
+    albumRarityFilter==='all'
+      ?'TODAS LAS VARIANTES'
+      :albumRarityFilter.toUpperCase();
+  $('bookRarityCount').textContent=`${owned} / ${filtered.length} REUNIDAS`;
+  $('bookPageLabel').textContent=`${albumPageIndex+1} / ${albumPageCount}`;
+  $('bookPrev').disabled=albumPageIndex<=0;
+  $('bookNext').disabled=albumPageIndex>=albumPageCount-1;
+
+  const renderSlot=c=>{
+    const ob=collection[c.id]||0;
+    if(ob)return getCardHTML(c,false,'album-card');
+    return `<div class="card figu-card album-card locked" data-id="${c.id}">
+      <div class="figu-locked-mark"><span>?</span></div>
+      <div class="figu-front-id">#${String(c.displayNumber).padStart(3,'0')}</div>
+      <div class="figu-front-name">PIEZA NO REUNIDA</div>
+    </div>`;
+  };
+
+  $('albumGridLeft').innerHTML=pageCards.slice(0,4).map(renderSlot).join('');
+  $('albumGridRight').innerHTML=pageCards.slice(4,8).map(renderSlot).join('');
+
+  document.querySelectorAll('.album-card:not(.locked)').forEach(cardEl=>{
+    const id=Number(cardEl.dataset.id);
+    cardEl.onclick=e=>{
+      if(longPressTriggered){longPressTriggered=false;return;}
+      if(e.target.closest('.favorite-button'))return;
+      highlightAlbumCard(id);
+    };
+    cardEl.addEventListener('pointerdown',e=>{
+      if(e.target.closest('.favorite-button'))return;
+      longPressTriggered=false;
+      longPressPointerId=e.pointerId;
+      clearTimeout(longPressTimer);
+      longPressTimer=setTimeout(()=>{longPressTriggered=true;openCard360(id);},420);
+    });
+    const cancelLongPress=()=>{clearTimeout(longPressTimer);longPressTimer=null;};
+    cardEl.addEventListener('pointerup',e=>{if(e.pointerId===longPressPointerId)cancelLongPress();});
+    cardEl.addEventListener('pointerleave',cancelLongPress);
+    cardEl.addEventListener('pointercancel',cancelLongPress);
+  });
+
+  attachHoloEffect();
+  renderAlbumBulkButton();
+}
+
+function renderAlbumBulkButton(){
+  const dupCards=cards.filter(c=>(collection[c.id]||0)>1);
+  if(!dupCards.length){
+    $('albumBulkActions').innerHTML='<button class="bulk-recycle-btn" disabled>NO HAY PIEZAS REPETIDAS</button>';
+    return;
+  }
+  const totalDust=dupCards.reduce((sum,c)=>sum+10*((collection[c.id]||1)-1),0);
+  $('albumBulkActions').innerHTML=`<button class="bulk-recycle-btn" onclick="recycleAllDuplicates()">DESINTEGRAR TODAS LAS REPETIDAS · +${totalDust} ${DUST_ICON_SM}</button>`;
+}
+
+function recycleAllDuplicates(){
+  let gained=0;
+  cards.forEach(c=>{
+    const count=collection[c.id]||0;
+    if(count>1){
+      gained+=10*(count-1);
+      missionProgress.duplicate+=(count-1);
+      collection[c.id]=1;
+    }
+  });
+  if(gained<=0)return;
+  starDust+=gained;
+  checkAchievements();
+  saveProgress();
+  renderAlbum(true);
+}
+
+function openCard360(id){
+  const c=cards.find(x=>x.id===id);
+  if(!c)return;
+  const spinner=$('card360Spinner');
+  spinner.innerHTML=buildDoubleCardHTML(c,false,'viewer');
+  const scene=spinner.querySelector('.double-card-scene');
+  wireDoubleCard(scene);
+  $('card360Viewer').classList.add('active');
+  document.body.style.overflow='hidden';
+  playClick();
+}
+
+
+function closeCard360(){
+  clearTimeout(longPressTimer);
+  longPressTimer=null;
+  $('card360Viewer').classList.remove('active');
+  $('card360Spinner').innerHTML='';
+  document.body.style.overflow='';
+}
+
+$('card360Viewer').addEventListener('click',e=>{
+  if(e.target===$('card360Viewer')){
+    closeCard360();
+  }
+});
+
+
+function highlightAlbumCard(id){
+
+  let c=
+    cards.find(
+      x=>x.id===id
+    );
+
+  if(!c)return;
+
+  let count=
+    collection[id]||0;
+
+  $('highlightCard').innerHTML=
+    getCardHTML(c);
+
+  let actionsHTML=`
+    <button
+      class="view360-btn"
+      onclick="event.stopPropagation();openCard360(${c.id})"
+    >
+      360°
+    </button>
+  `;
+
+  if(count>1){
+
+    let dustVal=10;
+
+    actionsHTML+=`
+
+      <button
+        class="recycle-btn"
+        onclick="recycleCard(${c.id})"
+      >
+        DESINTEGRAR REPETIDA
+        (+${dustVal} ${DUST_ICON_SM})
+      </button>
+
+    `;
+
+  }
+
+  $('highlightActions').innerHTML=
+    actionsHTML;
+
+  $('albumHighlight')
+    .classList
+    .add('active');
+
+  attachHoloEffect();
+
+}
+
+
+function recycleCard(id){
+
+  if(
+    (collection[id]||0)<=1
+  )return;
+
+  let c=
+    cards.find(
+      x=>x.id===id
+    );
+
+  collection[id]--;
+
+  let gained=10;
+
+  starDust+=gained;
+
+  missionProgress.duplicate++;
+
+  checkAchievements();
+
+  saveProgress();
+
+  highlightAlbumCard(id);
+
+  renderAlbum(true);
+
+}
+
+
+$('albumHighlight').onclick=e=>{
+
+  if(
+    e.target.closest(
+      '.recycle-btn,.favorite-button,.view360-btn'
+    )
+  )return;
+
+  $('albumHighlight')
+    .classList
+    .remove('active');
+
+};
+
+
+function viewCardInAlbum(id){
+
+  let c=
+    cards.find(
+      x=>x.id===id
+    );
+
+  if(!c)return;
+
+  opening=false;
+  revealReady=false;
+  cooldownPending=false;
+
+  startCooldown();
+
+  showPage('albumPage');
+
+  renderAlbum(true);
+
+  setTimeout(
+    ()=>highlightAlbumCard(id),
+    120
+  );
+
+}
+
+
+/* =========================
+   MISIONES / LOGROS
+========================= */
+
+const missions=[
+  {id:'king',title:'Primera órbita',text:'Abrí 20 sobres',target:20,type:'open',reward:50},
+  {id:'recycler',title:'Reciclador serial',text:'Desintegrá 5 piezas repetidas',target:5,type:'duplicate',reward:75},
+  {id:'collector_v2',title:'Coleccionista',text:'Reuní 5 piezas diferentes',target:5,type:'unique',reward:100},
+  {id:'streak_v2',title:'Constelación activa',text:'Mantené una racha de 7 días',target:7,type:'streak',reward:150},
+  {id:'collector_v3',title:'Archivo completo',text:'Reuní 15 piezas diferentes',target:15,type:'unique15',reward:250},
+  {id:'completion_v2',title:'NEXUS COLLECTION',text:'Completá las 23 piezas de la colección',target:cards.length,type:'completion',reward:1000}
+];
+
+
+function getMissionProgress(mission){
+  if(mission.type==='streak') return Math.min(loginStreak,mission.target);
+  if(mission.type==='unique') return Math.min(cards.filter(c=>(collection[c.id]||0)>0).length,mission.target);
+  if(mission.type==='unique15') return Math.min(cards.filter(c=>(collection[c.id]||0)>0).length,mission.target);
+  if(mission.type==='completion'){
+    return Math.min(
+      cards.filter(c=>(collection[c.id]||0)>0).length,
+      mission.target
+    );
+  }
+  return Math.min(
+    missionProgress[mission.type]||0,
+    mission.target
+  );
+}
+
+
+function openProgress(){
+  showPage('statsPage');
+  updateStats();
+  renderMissions();
+}
+
+function renderMissions(){
+
+  if(!$('missionsContainer'))return;
+
+  $('missionsContainer').innerHTML=
+    missions.map(m=>{
+
+      let progress=
+        getMissionProgress(m);
+
+      let percentage=
+        Math.min(
+          100,
+          progress/m.target*100
+        );
+
+      let done=
+        achievements[m.id];
+
+      return `
+
+        <div class="mission">
+
+          <div class="mission-icon">
+            <img src="${done?'deco/trofeo.png':'deco/perga.png'}" alt="${done?'Logro':'Misión'}">
+          </div>
+
+          <div class="mission-info">
+
+            <div class="mission-name">
+              ${m.title}
+            </div>
+            <div class="mission-desc">
+              ${m.text}
+            </div>
+
+            <div class="mission-progress">
+              <div
+                class="mission-fill"
+                style="width:${percentage}%"
+              ></div>
+            </div>
+
+          </div>
+
+          <div class="mission-status">
+            <div>${done?'DESBLOQUEADO':progress+'/'+m.target}</div>
+            <div class="mission-reward">+${m.reward} ${DUST_ICON_SM}</div>
+          </div>
+
+        </div>
+
+      `;
+
+    }).join('');
+
+}
+
+
+function checkAchievements(){
+
+  missions.forEach(m=>{
+
+    if(
+      !achievements[m.id] &&
+      getMissionProgress(m)>=m.target
+    ){
+
+      achievements[m.id]=true;
+
+      starDust+=m.reward;
+
+      showAchievement(
+        m.title,
+        m.text,
+        `+${m.reward} `+DUST_ICON_SM
+      );
+
+    }
+
+  });
+
+  saveProgress();
+
+  renderMissions();
+
+}
+
+
+function showAchievement(
+  title,
+  description,
+  reward
+){
+
+  let popup=
+    $('achievementPopup');
+
+  $('achievementTitle').textContent=
+    title;
+
+  $('achievementDescription').textContent=
+    description;
+
+  $('achievementReward').innerHTML=
+    reward;
+
+  popup.classList.add('show');
+
+  playAchievementSound();
+
+  clearTimeout(
+    achievementPopupTimer
+  );
+
+  achievementPopupTimer=
+    setTimeout(()=>{
+
+      popup.classList.remove('show');
+
+    },4500);
+
+}
+
+
+
+
+/* =========================
+   STATS
+========================= */
+
+function updateStats(){
+
+  let ob=
+    Object.keys(collection).length;
+
+  let dup=
+    Object.values(collection)
+    .reduce(
+      (a,b)=>a+Math.max(0,b-1),
+      0
+    );
+
+  $('statsProfile').innerHTML=
+    'PERFIL: <strong>'+
+    currentUser+
+    '</strong>';
+
+  $('statObtained').textContent=
+    ob;
+
+  $('statDuplicates').textContent=
+    dup;
+
+  $('statPacks').textContent=
+    totalPacks;
+
+  $('statPercentage').textContent=
+    Math.round(
+      ob/cards.length*100
+    )+'%';
+
+}
+
+
+function formatHistoryTime(ts){
+  if(!ts) return '';
+  const d=new Date(ts);
+  const now=new Date();
+  const sameDay=d.toDateString()===now.toDateString();
+  const yest=new Date(now); yest.setDate(now.getDate()-1);
+  const isYest=d.toDateString()===yest.toDateString();
+  const hm=d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  if(sameDay) return 'Hoy · '+hm;
+  if(isYest) return 'Ayer · '+hm;
+  return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' · '+hm;
+}
+
+function renderHistory(){
+  const list=$('historyList');
+  const summary=$('historySummary');
+  if(!packHistory.length){
+    if(summary) summary.innerHTML='';
+    list.innerHTML='<div class="history-empty">Todavía no abriste ningún sobre</div>';
+    return;
+  }
+  const nuevas=packHistory.filter(h=>h.isNew).length;
+  const kiosco=packHistory.filter(h=>h.source==='kiosco').length;
+  if(summary){
+    summary.innerHTML=
+      `<span><strong>${packHistory.length}</strong> en lista</span>`+
+      `<span><strong>${nuevas}</strong> nuevas</span>`+
+      `<span><strong>${packHistory.length-nuevas}</strong> repetidas</span>`+
+      `<span><strong>${kiosco}</strong> del kiosco</span>`;
+  }
+  list.innerHTML=packHistory.map(h=>{
+    const badge=h.isNew
+      ?'<span class="history-badge new">NUEVA</span>'
+      :'<span class="history-badge dup">REPETIDA</span>';
+    const src='<span class="history-badge src">SOBRE</span>';
+    const pack=h.packNum?('Sobre #'+h.packNum):'';
+    const when=formatHistoryTime(h.at);
+    return `
+    <div class="history-item">
+      <img src="${h.image}" alt="">
+      <div class="history-item-info">
+        <div class="history-item-name">${h.name}</div>
+        <div class="history-item-rarity">#${String((cards.find(c=>c.id===h.id)||{}).displayNumber||h.id).padStart(3,'0')} · <span class="${rarityClassName(h.rarity||'')}">${h.rarity||'Colección'}</span></div>
+        <div class="history-item-meta">
+          ${badge}${src}
+          ${pack?`<span>${pack}</span>`:''}
+          ${when?`<span>${when}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+
+/* =========================
+   COOLDOWN
+========================= */
+
+function startCooldown(){
+
+  runCooldown(
+    Date.now()+10000
+  );
+
+  localStorage.setItem(
+    storageKey('nextPack'),
+    Date.now()+10000
+  );
+
+}
+
+
+function runCooldown(nextTime){
+
+  clearInterval(cooldownTimer);
+
+  $('cooldownText')
+    .style
+    .display='block';
+
+  $('openPackButton')
+    .style
+    .display='none';
+
+  let tick=()=>{
+
+    let rem=
+      Math.ceil(
+        (nextTime-Date.now())/1000
+      );
+
+    if(rem<=0){
+
+      clearInterval(cooldownTimer);
+
+      localStorage.removeItem(
+        storageKey('nextPack')
+      );
+
+      $('cooldownText')
+        .style
+        .display='none';
+
+      $('openPackButton')
+        .style
+        .display='block';
+
+    }else{
+
+      $('cooldownNumber')
+        .textContent=rem;
+
+    }
+
+  };
+
+  tick();
+
+  cooldownTimer=
+    setInterval(
+      tick,
+      1000
+    );
+
+}
+
+
+function showReadyPackButton(){
+
+  let saved=
+    localStorage.getItem(
+      storageKey('nextPack')
+    );
+
+
+
+  saved&&Number(saved)>Date.now()
+    ?runCooldown(Number(saved))
+    :(
+      $('cooldownText')
+        .style
+        .display='none',
+
+      $('openPackButton')
+        .style
+        .display='block'
+    );
+
+}
+
+
+/* =========================
+   PLAYLIST
+========================= */
+
+const playlistSongs=[
+  // ¡ kap
+  {file:'musica/gracias a ti.mp3', title:'Gracias a ti', artist:'DannyLux', cover:'imagenes/portadas/gracias_a_ti.jpg', addedBy:'¡ kap', addedByAvatar:'imagenes/kap.jpg'},
+  {file:'musica/la quiero a morir.mp3', title:'La quiero a morir', artist:'El David', cover:'imagenes/portadas/la_quiero_a_morir.jpg', addedBy:'¡ kap', addedByAvatar:'imagenes/kap.jpg'},
+  {file:'musica/labios_de_cereza_2.mp3', title:'Labios de Cereza 2', artist:'T3R Elemento', cover:'imagenes/portadas/labios_de_cereza_2.jpg', addedBy:'¡ kap', addedByAvatar:'imagenes/kap.jpg'},
+  // Adrian
+  {file:'musica/flaws.mp3', title:'Flaws and Sins', artist:'Juice WRLD', cover:'imagenes/portadas/flaws.jpg', addedBy:'Adrian', addedByAvatar:'imagenes/adrian.jpg'},
+  {file:'musica/chapter4.mp3', title:'Chapter Four', artist:'Avenged Sevenfold', cover:'imagenes/portadas/chapter4.jpg', addedBy:'Adrian', addedByAvatar:'imagenes/adrian.jpg'},
+  {file:'musica/hail.mp3', title:'Hail to the King', artist:'Avenged Sevenfold', cover:'imagenes/portadas/hail.jpg', addedBy:'Adrian', addedByAvatar:'imagenes/adrian.jpg'},
+  // Silvi
+  {file:'musica/nohagotrap.mp3', title:'No Hago Trap', artist:'Milo J', cover:'imagenes/portadas/nohagotrap.jpg', addedBy:'Silvi', addedByAvatar:'imagenes/silvi.jpg'},
+  {file:'musica/zombi.mp3', title:'Zombi', artist:'TRUENO', cover:'imagenes/portadas/zombi.jpg', addedBy:'Silvi', addedByAvatar:'imagenes/silvi.jpg'},
+  {file:'musica/bailandosola.mp3', title:'Bailando Sola', artist:'TRUENO', cover:'imagenes/portadas/bailandosola.jpg', addedBy:'Silvi', addedByAvatar:'imagenes/silvi.jpg'},
+  // Sangreal
+  {file:'musica/windward.mp3', title:'Look to a Windward', artist:'Sleep Token', cover:'imagenes/portadas/windward.jpg', addedBy:'Sangreal', addedByAvatar:'imagenes/sangreal.webm'},
+  {file:'musica/darkside.mp3', title:'DArkSide', artist:'Bring Me The Horizon', cover:'imagenes/portadas/darkside.jpg', addedBy:'Sangreal', addedByAvatar:'imagenes/sangreal.webm'},
+  // July
+  {file:'musica/slowitdown.mp3', title:'Slow It Down', artist:'Benson Boone', cover:'imagenes/portadas/slowitdown.jpg', addedBy:'July', addedByAvatar:'imagenes/july.jpg'},
+  {file:'musica/stars.mp3', title:'In the Stars', artist:'Benson Boone', cover:'imagenes/portadas/stars.jpg', addedBy:'July', addedByAvatar:'imagenes/july.jpg'},
+  {file:'musica/maninme.mp3', title:'Man in Me', artist:'Benson Boone', cover:'imagenes/portadas/maninme.jpg', addedBy:'July', addedByAvatar:'imagenes/july.jpg'},
+  // Donas
+  {file:'musica/harvey.mp3', title:'Harvey', artist:'HERS', cover:'imagenes/portadas/harvey.jpg', addedBy:'Donas', addedByAvatar:'imagenes/donas.jpg'},
+  {file:'musica/seventhheaven.mp3', title:'Seventh Heaven', artist:'INOHA', cover:'imagenes/portadas/seventhheaven.jpg', addedBy:'Donas', addedByAvatar:'imagenes/donas.jpg'},
+  // Llami
+  {file:'musica/atomicum.mp3', title:'Atomicum', artist:'Babasónicos', cover:'imagenes/portadas/jessico.jpg', addedBy:'Llami', addedByAvatar:'imagenes/llami.jpg'},
+  {file:'musica/delectrico.mp3', title:'Deléctrico', artist:'Babasónicos', cover:'imagenes/portadas/jessico.jpg', addedBy:'Llami', addedByAvatar:'imagenes/llami.jpg'},
+  {file:'musica/fizz.mp3', title:'Fizz', artist:'Babasónicos', cover:'imagenes/portadas/jessico.jpg', addedBy:'Llami', addedByAvatar:'imagenes/llami.jpg'},
+  // Dastin
+  {file:'musica/agony.mp3', title:'Agony', artist:'Yung Lean', cover:'imagenes/portadas/agony.jpg', addedBy:'Dastin', addedByAvatar:'imagenes/dastin.jpg'},
+  {file:'musica/768remix.mp3', title:'768 (Dead Wrong Remix)', artist:'K-P, Dead Wrong', cover:'imagenes/portadas/768remix.jpg', addedBy:'Dastin', addedByAvatar:'imagenes/dastin.jpg'},
+  // Rodo
+  {file:'musica/centurylovers.mp3', title:'End of the Century Lovers', artist:'MOE', cover:'imagenes/portadas/centurylovers.jpg', addedBy:'Rodo', addedByAvatar:'imagenes/rodo.jpg'},
+  // Mavi
+  {file:'musica/tybleach.mp3', title:'サンキュー!!', artist:'Thank You!!', cover:'imagenes/portadas/tybleach.jpg', addedBy:'Mavi', addedByAvatar:'imagenes/mawi.jpg'},
+  {file:'musica/moonlight.mp3', title:'Moonlight', artist:'Kali Uchis', cover:'imagenes/portadas/moonlight.jpg', addedBy:'Mavi', addedByAvatar:'imagenes/mawi.jpg'},
+  {file:'musica/congratulations.mp3', title:'Congratulations', artist:'Mac Miller', cover:'imagenes/portadas/congratulations.jpg', addedBy:'Mavi', addedByAvatar:'imagenes/mawi.jpg'},
+  // Fanzell
+  {file:'musica/eien.mp3', title:'Eien no Akuruhi', artist:'Ado', cover:'imagenes/portadas/eien.jpg', addedBy:'Fanzell', addedByAvatar:'imagenes/fanzell.jpg'},
+  {file:'musica/lasuerte.mp3', title:'La Suerte', artist:'Charlie USG', cover:'imagenes/portadas/lasuerte.jpg', addedBy:'Fanzell', addedByAvatar:'imagenes/fanzell.jpg'},
+  {file:'musica/incomprendido.mp3', title:'El Incomprendido', artist:'ALEZ & Alex Ponce', cover:'imagenes/portadas/incomprendido.jpg', addedBy:'Fanzell', addedByAvatar:'imagenes/fanzell.jpg'},
+  // Joa
+  {file:'musica/beatit.mp3', title:'Beat It', artist:'Michael Jackson', cover:'imagenes/portadas/beatit.jpg', addedBy:'Joa', addedByAvatar:'imagenes/joa.jpg'},
+  {file:'musica/feelgood.mp3', title:'Feel Good Inc.', artist:'Gorillaz', cover:'imagenes/portadas/feelgood.jpg', addedBy:'Joa', addedByAvatar:'imagenes/joa.jpg'},
+  {file:'musica/soy.mp3', title:'Soy', artist:'Ulises Bueno', cover:'imagenes/portadas/soy.jpg', addedBy:'Joa', addedByAvatar:'imagenes/joa.jpg'},
+  // Peachy
+  {file:'musica/aurora.mp3', title:'Aurora', artist:'Mora & De La Rose', cover:'imagenes/portadas/aurora.jpg', addedBy:'Peachy', addedByAvatar:'imagenes/peachy.jpg'},
+  {file:'musica/creoenti.mp3', title:'Creo En Ti', artist:'Reik', cover:'imagenes/portadas/creoenti.jpg', addedBy:'Peachy', addedByAvatar:'imagenes/peachy.jpg'},
+  {file:'musica/ecosamor.mp3', title:'Ecos de Amor', artist:'Jessy y Joy', cover:'imagenes/portadas/ecosamor.jpg', addedBy:'Peachy', addedByAvatar:'imagenes/peachy.jpg'}
+];
+
+let musicAlbumPageIndex=0;
+const MUSIC_ALBUM_PER_PAGE=8;
+const musicDurations={};
+
+function musicAlbumRender(){
+  const count=Math.max(1,Math.ceil(playlistSongs.length/MUSIC_ALBUM_PER_PAGE));
+  if(musicAlbumPageIndex>count-1) musicAlbumPageIndex=count-1;
+  const start=musicAlbumPageIndex*MUSIC_ALBUM_PER_PAGE;
+  const pageSongs=playlistSongs.slice(start,start+MUSIC_ALBUM_PER_PAGE);
+  const label=$('musicBookPageLabel');
+  if(label) label.textContent=(musicAlbumPageIndex+1)+' / '+count;
+  const prev=$('musicBookPrev'), next=$('musicBookNext');
+  if(prev) prev.disabled=musicAlbumPageIndex<=0;
+  if(next) next.disabled=musicAlbumPageIndex>=count-1;
+  const renderSong=(song,i)=>{
+    const realIndex=start+i;
+    const duration=musicDurations[realIndex]||'';
+    return `<button type="button" class="music-card ${realIndex===playlistIndex?'active':''}" onclick="showSongDetail(playlistSongs[${realIndex}],${realIndex})">
+      ${realIndex===playlistIndex&&playlistPlaying?'<span class="music-card-playing">▶</span>':''}
+      <img class="music-card-cover" src="${song.cover}" alt="${song.title}" onerror="miniPlayerImageFallback(this)">
+      <div class="music-card-number">TRACK ${String(realIndex+1).padStart(2,'0')}</div>
+      <div class="music-card-name">${song.title}</div>
+      <div class="music-card-artist">${song.artist||'Artista desconocido'}</div>
+      <div class="music-card-duration">${duration}</div>
+    </button>`;
+  };
+  const left=$('musicGridLeft'), right=$('musicGridRight');
+  if(left) left.innerHTML=pageSongs.slice(0,4).map((song,i)=>renderSong(song,i)).join('');
+  if(right) right.innerHTML=pageSongs.slice(4,8).map((song,i)=>renderSong(song,i+4)).join('');
+}
+function musicAlbumPrev(){if(musicAlbumPageIndex<=0)return;musicAlbumPageIndex--;musicAlbumRender();musicBookTurn();playClick();}
+function musicBookTurn(){const spread=document.querySelector('.music-book-spread');if(!spread)return;spread.classList.remove('page-turn');void spread.offsetWidth;spread.classList.add('page-turn');}
+function musicAlbumNext(){const count=Math.max(1,Math.ceil(playlistSongs.length/MUSIC_ALBUM_PER_PAGE));if(musicAlbumPageIndex>=count-1)return;musicAlbumPageIndex++;musicAlbumRender();musicBookTurn();playClick();}
+
+let playlistIndex=0;
+let playlistPlaying=false;
+let playlistAudio=null;
+
+function miniPlayerImageFallback(img, fallback='imagenes/runa.png'){
+  if(!img || img.dataset.fallbackApplied) return;
+  img.dataset.fallbackApplied='1';
+  img.src=fallback;
+}
+
+function playlistEnsureAudio(){
+  if(!playlistAudio){
+    playlistAudio=new Audio();
+    playlistAudio.loop=false;
+    playlistAudio.volume=Number(($('playlistVolume')&&$('playlistVolume').value)||0.45);
+    playlistAudio.addEventListener('ended',()=>{
+      playlistIndex=(playlistIndex+1)%playlistSongs.length;
+      playlistLoad(playlistIndex,true);
+    });
+    playlistAudio.addEventListener('error',()=>{
+      const t=$('playlistNowTitle');
+      if(t) t.textContent='No se encontró el archivo · poné los mp3 en musica/';
+      const mt=$('miniNowTitle');
+      if(mt) mt.textContent='No se encontró el archivo';
+      playlistPlaying=false;
+      playlistUpdateUI();
+    });
+    playlistAudio.addEventListener('loadedmetadata',()=>{ musicDurations[playlistIndex]=playlistFormatTime(playlistAudio.duration); musicAlbumRender(); playlistUpdateTimeUI(); });
+    playlistAudio.addEventListener('timeupdate',()=>{ playlistUpdateTimeUI(); });
+    playlistAudio.addEventListener('play',()=>{ playlistPlaying=true; playlistUpdateUI(); });
+    playlistAudio.addEventListener('pause',()=>{ playlistPlaying=false; playlistUpdateUI(); });
+  }
+  return playlistAudio;
+}
+
+function playlistFormatTime(seconds){
+  if(!Number.isFinite(seconds)||seconds<0) return '0:00';
+  const m=Math.floor(seconds/60);
+  const s=Math.floor(seconds%60).toString().padStart(2,'0');
+  return m+':'+s;
+}
+
+function playlistUpdateTimeUI(){
+  const fill=$('miniProgressFill');
+  const current=$('miniCurrentTime');
+  const duration=$('miniDuration');
+  const audio=playlistAudio;
+  if(!audio) return;
+  if(fill && audio.duration) fill.style.width=(audio.currentTime/audio.duration*100)+'%';
+  if(current) current.textContent=playlistFormatTime(audio.currentTime);
+  if(duration) duration.textContent=playlistFormatTime(audio.duration);
+}
+
+function playlistSeek(e){
+  if(!playlistAudio || !playlistAudio.duration) return;
+  const bar=$('miniProgress');
+  if(!bar) return;
+  const rect=bar.getBoundingClientRect();
+  const ratio=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
+  playlistAudio.currentTime=ratio*playlistAudio.duration;
+}
+
+function playlistLoad(index,autoplay){
+  playlistIndex=((index%playlistSongs.length)+playlistSongs.length)%playlistSongs.length;
+  const song=playlistSongs[playlistIndex];
+  const audio=playlistEnsureAudio();
+  audio.src=encodeURI(song.file);
+  const mini=$('miniPlayer');
+  if(mini) mini.classList.add('has-song');
+  const titleEl=$('playlistNowTitle');
+  if(titleEl) titleEl.textContent=song.title;
+  const nowCover=$('playlistNowCover');
+  if(nowCover){ nowCover.dataset.fallbackApplied=''; nowCover.src=song.cover||'imagenes/runa.png'; }
+  const nowAdded=$('playlistNowAdded');
+  if(nowAdded) nowAdded.textContent='Añadido por '+(song.addedBy||'¡ kap');
+  const miniTitleEl=$('miniNowTitle');
+  if(miniTitleEl) miniTitleEl.textContent=song.title;
+  const coverEl=$('miniCover');
+  if(coverEl){ coverEl.dataset.fallbackApplied=''; coverEl.src=song.cover||'imagenes/runa.png'; }
+  const addedAvatarEl=$('miniAddedAvatar');
+  if(addedAvatarEl){ addedAvatarEl.dataset.fallbackApplied=''; addedAvatarEl.src=song.addedByAvatar||'imagenes/kap.jpg'; }
+  const addedTextEl=$('miniAddedText');
+  if(addedTextEl) addedTextEl.textContent='Añadido por '+(song.addedBy||'¡ kap');
+  const fillEl=$('miniProgressFill');
+  if(fillEl) fillEl.style.width='0%';
+  const currentEl=$('miniCurrentTime');
+  const durationEl=$('miniDuration');
+  if(currentEl) currentEl.textContent='0:00';
+  if(durationEl) durationEl.textContent='0:00';
+  playlistUpdateUI();
+  if(autoplay){
+    audio.play().then(()=>{
+      playlistPlaying=true;
+      playlistUpdateUI();
+    }).catch(()=>{
+      playlistPlaying=false;
+      playlistUpdateUI();
+    });
+  }
+}
+
+function playlistUpdateUI(){
+  const mini=$('miniPlayer');
+  if(mini) mini.classList.toggle('playing',playlistPlaying);
+  const iconSrc=playlistPlaying?'deco/pausa.png':'deco/play.png';
+  const iconAlt=playlistPlaying?'Pausa':'Play';
+  const plIcon=$('playlistPlayIcon');
+  if(plIcon){
+    plIcon.src=iconSrc;
+    plIcon.alt=iconAlt;
+  }
+  const miniIcon=$('miniPlayIcon');
+  if(miniIcon){
+    miniIcon.src=iconSrc;
+    miniIcon.alt=iconAlt;
+  }
+  const plBtn=$('playlistPlayBtn');
+  if(plBtn) plBtn.setAttribute('aria-label',playlistPlaying?'Pausa':'Reproducir');
+  const miniBtn=$('miniPlayBtn');
+  if(miniBtn) miniBtn.setAttribute('aria-label',playlistPlaying?'Pausa':'Reproducir');
+  musicAlbumRender();
+}
+
+function playlistToggle(){
+  const audio=playlistEnsureAudio();
+  if(!audio.src || audio.src.endsWith('/')){
+    playlistLoad(playlistIndex,true);
+    return;
+  }
+  if(playlistPlaying){
+    audio.pause();
+    playlistPlaying=false;
+  }else{
+    audio.play().then(()=>{
+      playlistPlaying=true;
+      playlistUpdateUI();
+    }).catch(()=>{
+      playlistLoad(playlistIndex,true);
+    });
+  }
+  playlistUpdateUI();
+}
+
+function playlistNext(){
+  playlistLoad(playlistIndex+1,playlistPlaying);
+  playClick();
+}
+
+function playlistPrev(){
+  playlistLoad(playlistIndex-1,playlistPlaying);
+  playClick();
+}
+
+function playlistSelect(i){
+  playlistLoad(i,true);
+  playClick();
+}
+
+function playlistSetVolume(v){
+  const audio=playlistEnsureAudio();
+  audio.volume=Number(v);
+  const pv=$('playlistVolume');
+  if(pv && pv.value!=v) pv.value=v;
+  const mv=$('miniVolume');
+  if(mv && mv.value!=v) mv.value=v;
+  updateVolumeIcons(v);
+}
+
+/* =========================
+   KIOSCO — sobres de variante
+========================= */
+const VARIANT_PACKS={
+  'Oro':{img:'imagenes/variantes/oro.jpg',price:80,label:'SOBRE ORO'},
+  'Platino':{img:'imagenes/variantes/platino.jpg',price:140,label:'SOBRE PLATINO'},
+  'Esmeralda':{img:'imagenes/variantes/esmeralda.jpg',price:220,label:'SOBRE ESMERALDA'},
+  'Diamante':{img:'imagenes/variantes/diamante.jpg',price:350,label:'SOBRE DIAMANTE'},
+  'Arcoiris':{img:'imagenes/variantes/arcoiris.jpg',price:500,label:'SOBRE ARCOÍRIS'},
+  'Pastel':{img:'imagenes/variantes/pastel.jpg',price:750,label:'SOBRE PASTEL'}
+};
+let kioscoOffers=[];
+let kioscoRefreshAt=0;
+let kioscoTimerInterval=null;
+let pendingVariantRarity=null;
+
+function getCardsByRarity(r){
+  return cards.filter(c=>c.rarity===r);
+}
+
+function generateKioscoOffers(){
+  const rarities=Object.keys(VARIANT_PACKS);
+  const shuffled=[...rarities].sort(()=>Math.random()-0.5);
+  kioscoOffers=shuffled.slice(0,3).map(r=>({
+    rarity:r,
+    ...VARIANT_PACKS[r]
+  }));
+  kioscoRefreshAt=Date.now()+60*1000; // 1 min
+  localStorage.setItem('nexus_kiosco_offers_v2',JSON.stringify({offers:kioscoOffers,until:kioscoRefreshAt}));
+}
+
+function loadKioscoOffers(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('nexus_kiosco_offers_v2')||'null');
+    if(saved && saved.until>Date.now() && Array.isArray(saved.offers) && saved.offers.length===3){
+      kioscoOffers=saved.offers.map(o=>{
+        const base=VARIANT_PACKS[o.rarity]||{};
+        return {...base,...o,img:base.img||o.img,label:base.label||o.label,price:base.price??o.price};
+      });
+      kioscoRefreshAt=saved.until;
+      return;
+    }
+  }catch(e){}
+  generateKioscoOffers();
+}
+
+function refreshKioscoOffers(){
+  if(Date.now()<kioscoRefreshAt){
+    const rem=Math.ceil((kioscoRefreshAt-Date.now())/60000);
+    alert('Podés actualizar en '+rem+' min');
+    return;
+  }
+  generateKioscoOffers();
+  renderKiosco();
+  playClick();
+}
+
+function updateKioscoTimer(){
+  const el=$('kioscoTimer');
+  if(!el)return;
+  const rem=Math.max(0,kioscoRefreshAt-Date.now());
+  if(rem<=0){
+    el.textContent='DISPONIBLE';
+    return;
+  }
+  const m=Math.floor(rem/60000);
+  const s=Math.floor((rem%60000)/1000);
+  el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+function renderKiosco(){
+  loadKioscoOffers();
+  clearInterval(kioscoTimerInterval);
+  updateKioscoTimer();
+  kioscoTimerInterval=setInterval(updateKioscoTimer,1000);
+  const grid=$('kioscoGrid');
+  if(!grid)return;
+  grid.innerHTML=kioscoOffers.map((o,i)=>{
+    const count=getCardsByRarity(o.rarity).length;
+    const canBuy=starDust>=o.price;
+    return `
+      <div class="market-pack-card">
+        <img class="market-pack-image" src="${o.img||(VARIANT_PACKS[o.rarity]&&VARIANT_PACKS[o.rarity].img)||'imagenes/nexuspack.jpg'}" alt="${o.label||o.rarity}" onerror="this.onerror=null;this.src='imagenes/nexuspack.jpg'">
+        <div class="market-pack-title">${o.label}</div>
+        <div class="market-pack-desc">${count} piezas de esta rareza</div>
+        <div class="market-pack-odds">Garantiza 1 carta ${o.rarity}</div>
+        <button class="trade-btn" ${canBuy?'':'disabled'} onclick="buyVariantPack(${i})">
+          COMPRAR · ${o.price} ${DUST_ICON_SM}
+        </button>
+      </div>`;
+  }).join('');
+}
+
+function buyVariantPack(index){
+  const o=kioscoOffers[index];
+  if(!o || starDust<o.price)return;
+  const pool=getCardsByRarity(o.rarity);
+  if(!pool.length){
+    alert('No hay cartas de esa rareza');
+    return;
+  }
+  starDust-=o.price;
+  saveProgress();
+  pendingVariantRarity=o.rarity;
+  forcedCard=pool[Math.floor(Math.random()*pool.length)];
+  // abrir pack con imagen de variante
+  revealReturnPage='kioscoPage';
+  playClick();
+  resetPackClickState();
+  const packImg=document.querySelector('#packWrapper .pack-image');
+  if(packImg){
+    packImg.src=o.img;
+    packImg.alt=o.label;
+    packImg.onerror=()=>miniPlayerImageFallback(packImg);
+  }
+  showPage('packPage');
+}
+
+function openPlaylist(){
+  showPage('playlistPage');
+  playlistEnsureAudio();
+  if(!playlistAudio.src){
+    const song=playlistSongs[playlistIndex];
+    playlistAudio.src=encodeURI(song.file);
+    const titleEl=$('playlistNowTitle');
+    if(titleEl) titleEl.textContent=song.title;
+  }
+  playlistUpdateUI();
+  playClick();
+}
+
+/* =========================
+   RESET INICIAL GLOBAL — UNA SOLA VEZ
+   Limpia el progreso de todos los perfiles para comenzar la colección desde cero.
+========================= */
+function resetAllProfilesOnce(){
+
+  const resetKey='nexus_global_reset_v5';
+
+  if(localStorage.getItem(resetKey)==='done')return;
+
+  rawUsers.forEach(u=>{
+
+    const profileKey=encodeURIComponent(u[0]);
+    const prefix='nexus_';
+
+    [
+      'collection',
+      'packs',
+      'starDust',
+      'favorites',
+      'achievements',
+      'missions',
+      'nextPack',
+      'packHistory',
+      'loginStreak',
+      'lastLoginDate'
+    ].forEach(key=>{
+      localStorage.removeItem(prefix+key+'_'+profileKey);
+    });
+
+  });
+
+  localStorage.setItem(resetKey,'done');
+}
+
+resetAllProfilesOnce();
+
+/* Evitar menú de guardar imagen / selección molesta */
+document.addEventListener('contextmenu',e=>{
+  if(e.target.tagName==='IMG' || e.target.closest('.card')){
+    e.preventDefault();
+  }
+});
+
+/* =========================
+   INICIO
+========================= */
+
+showLogin();
+updateVolumeIcons(0.45);
+playlistUpdateUI();
+
+</script>
+
+<!-- MODAL DETALLES CANCIÓN -->
+<div id="songDetailModal" class="song-detail-modal" onclick="closeSongDetail(event)">
+  <div class="song-detail-content" onclick="event.stopPropagation()">
+    <button class="song-detail-close" onclick="closeSongDetail()">✕</button>
+    <img id="songDetailCover" class="song-detail-cover" alt="Portada">
+    <h2 id="songDetailTitle" class="song-detail-title"></h2>
+    <p id="songDetailArtist" class="song-detail-artist"></p>
+    <div class="song-detail-added-row">
+      <img id="songDetailAddedAvatar" class="song-detail-added-avatar" alt="Avatar">
+      <p id="songDetailAdded" class="song-detail-added"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+.song-detail-modal {
+  position:fixed; inset:0; z-index:15000;
+  display:none; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.95); backdrop-filter:blur(12px);
+}
+.song-detail-modal.active { display:flex; }
+.song-detail-content {
+  width:min(340px,92vw); padding:32px; position:relative;
+  border:1px solid #6577ff55; border-radius:24px;
+  background:#0a0c16f8; box-shadow:0 25px 60px #0008,0 0 40px #6577ff33;
+  text-align:center; animation:modalZoom .3s ease;
+}
+@keyframes modalZoom { from{opacity:0;transform:scale(.75)} to{opacity:1;transform:scale(1)} }
+.song-detail-close {
+  position:absolute; top:14px; right:16px; width:38px; height:38px;
+  border:1px solid #6577ff66; border-radius:12px; background:#ffffff0a;
+  color:#fff; font-size:22px; cursor:pointer; transition:.2s;
+  box-shadow:0 4px 12px #6577ff22;
+}
+.song-detail-close:hover { background:#6577ff22; transform:scale(1.05); }
+.song-detail-cover {
+  width:200px; height:200px; margin:0 auto 20px; display:block;
+  border-radius:16px; object-fit:cover; background:#17171e;
+  border:1px solid #444; box-shadow:0 12px 35px #0007, 0 0 20px #8d72ff22;
+}
+.song-detail-title {
+  font-size:22px; font-weight:900; margin-bottom:10px;
+  color:#fff; white-space:normal; word-break:break-word; letter-spacing:.5px;
+}
+.song-detail-artist {
+  font-size:16px; color:#a8b4ff; margin-bottom:18px; font-weight:700;
+}
+.song-detail-added-row {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  margin-top:12px; padding-top:12px; border-top:1px solid #282830;
+}
+.song-detail-added-avatar {
+  width:28px; height:28px; border-radius:50%; object-fit:cover;
+  background:#1b1b22; border:1px solid #444;
+}
+.song-detail-added {
+  font-size:11px; color:#888; font-weight:700;
+}
+</style>
+
+<script>
+function showSongDetail(song, index) {
+  const modal = document.getElementById('songDetailModal');
+  const cover = document.getElementById('songDetailCover');
+  const title = document.getElementById('songDetailTitle');
+  const artist = document.getElementById('songDetailArtist');
+  const added = document.getElementById('songDetailAdded');
+  const addedAvatar = document.getElementById('songDetailAddedAvatar');
+  
+  cover.src = song.cover || 'imagenes/runa.png';
+  title.textContent = song.title;
+  artist.textContent = song.artist || 'Artista desconocido';
+  added.textContent = 'Añadido por ' + (song.addedBy || 'Desconocido');
+  if(addedAvatar) {
+    addedAvatar.src = song.addedByAvatar || 'imagenes/kap.jpg';
+  }
+  
+  modal.classList.add('active');
+  playlistLoad(index, true);
+}
+
+function closeSongDetail(event) {
+  const modal = document.getElementById('songDetailModal');
+  if (!event || event.target === modal) {
+    modal.classList.remove('active');
+  }
+}
+</script>
+
+</body>
+</html>
