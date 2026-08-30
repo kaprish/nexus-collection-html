@@ -2865,12 +2865,12 @@ const rarityClass=r=>
 ========================= */
 
 const RARITY_WEIGHTS={
-  Oro:58,
-  Platino:22,
-  Esmeralda:11,
-  Diamante:6,
-  Arcoiris:2,
-  Pastel:1
+  Oro:50,
+  Platino:24,
+  Esmeralda:13,
+  Diamante:8,
+  Arcoiris:3,
+  Pastel:2
 };
 
 function pickWeighted(items, weightOf){
@@ -4283,12 +4283,12 @@ function playlistSetVolume(v){
    KIOSCO — sobres de variante
 ========================= */
 const VARIANT_PACKS={
-  'Oro':{img:'imagenes/variantes/oro.jpg',price:200,label:'SOBRE ORO'},
-  'Platino':{img:'imagenes/variantes/platino.jpg',price:400,label:'SOBRE PLATINO'},
-  'Esmeralda':{img:'imagenes/variantes/esmeralda.jpg',price:750,label:'SOBRE ESMERALDA'},
-  'Diamante':{img:'imagenes/variantes/diamante.jpg',price:1300,label:'SOBRE DIAMANTE'},
-  'Arcoiris':{img:'imagenes/variantes/arcoiris.jpg',price:2200,label:'SOBRE ARCOÍRIS'},
-  'Pastel':{img:'imagenes/variantes/pastel.jpg',price:3500,label:'SOBRE PASTEL'}
+  'Oro':{img:'imagenes/variantes/oro.jpg',price:150,label:'SOBRE ORO'},
+  'Platino':{img:'imagenes/variantes/platino.jpg',price:280,label:'SOBRE PLATINO'},
+  'Esmeralda':{img:'imagenes/variantes/esmeralda.jpg',price:450,label:'SOBRE ESMERALDA'},
+  'Diamante':{img:'imagenes/variantes/diamante.jpg',price:700,label:'SOBRE DIAMANTE'},
+  'Arcoiris':{img:'imagenes/variantes/arcoiris.jpg',price:1100,label:'SOBRE ARCOÍRIS'},
+  'Pastel':{img:'imagenes/variantes/pastel.jpg',price:1600,label:'SOBRE PASTEL'}
 };
 let kioscoOffers=[];
 let kioscoRefreshAt=0;
@@ -4307,12 +4307,12 @@ function generateKioscoOffers(){
     ...VARIANT_PACKS[r]
   }));
   kioscoRefreshAt=Date.now()+60*1000; // 1 min
-  localStorage.setItem('nexus_kiosco_offers_v4',JSON.stringify({offers:kioscoOffers,until:kioscoRefreshAt}));
+  localStorage.setItem('nexus_kiosco_offers_v5',JSON.stringify({offers:kioscoOffers,until:kioscoRefreshAt}));
 }
 
 function loadKioscoOffers(){
   try{
-    const saved=JSON.parse(localStorage.getItem('nexus_kiosco_offers_v4')||'null');
+    const saved=JSON.parse(localStorage.getItem('nexus_kiosco_offers_v5')||'null');
     if(saved && saved.until>Date.now() && Array.isArray(saved.offers) && saved.offers.length===3){
       kioscoOffers=saved.offers.map(o=>{
         const base=VARIANT_PACKS[o.rarity]||{};
