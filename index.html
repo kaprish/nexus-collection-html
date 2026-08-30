@@ -1355,13 +1355,15 @@ video.figu-photo{object-fit:cover}
 /* =========================================================
    NEXUS COLLECTION — NUEVO SISTEMA DE CARTA Y TRANSICIONES
 ========================================================= */
-#routeTransition{position:fixed;inset:0;z-index:30000;pointer-events:none;display:none;background:#020207}
+#routeTransition{position:fixed;inset:0;z-index:30000;pointer-events:none;display:none;background:transparent}
 #routeTransition.play{display:block}
-.route-transition-wipe{display:none}
-.route-transition-loader{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:#020207;z-index:1}
-.route-transition-loader img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 16px #7585ff88);animation:routeRuneSpin .55s linear infinite}
+.route-transition-wipe{position:absolute;inset:0;background:#020207;transform:translateY(105%);z-index:1}
+#routeTransition.play .route-transition-wipe{animation:routeWipe 2.5s cubic-bezier(.77,0,.18,1) forwards}
+.route-transition-loader{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:transparent;z-index:2}
+.route-transition-loader img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 16px #7585ff88);animation:routeRuneSpin 1.4s linear infinite}
 #routeTransition.play .route-transition-loader{animation:routeLoader 2.5s ease forwards}
-@keyframes routeLoader{0%{opacity:0}6%,90%{opacity:1}100%{opacity:0}}
+@keyframes routeWipe{0%{transform:translateY(105%)}18%{transform:translateY(0)}72%{transform:translateY(0)}100%{transform:translateY(-105%)}}
+@keyframes routeLoader{0%,16%{opacity:0}28%,68%{opacity:1}82%,100%{opacity:0}}
 @keyframes routeRuneSpin{to{transform:rotate(360deg)}}
 
 /* Frente: solo foto cuadrada + identificador + nombre. El fondo es figu.png sin filtros. */
