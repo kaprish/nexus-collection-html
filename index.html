@@ -1355,13 +1355,15 @@ video.figu-photo{object-fit:cover}
 /* =========================================================
    NEXUS COLLECTION — NUEVO SISTEMA DE CARTA Y TRANSICIONES
 ========================================================= */
-#routeTransition{position:fixed;inset:0;z-index:30000;pointer-events:none;display:none;background:#020207}
+#routeTransition{position:fixed;inset:0;z-index:30000;pointer-events:none;display:none;background:transparent}
 #routeTransition.play{display:block}
-.route-transition-wipe{display:none}
-.route-transition-loader{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:#020207;z-index:1}
-.route-transition-loader img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 16px #7585ff88);animation:routeRuneSpin .55s linear infinite}
+.route-transition-wipe{position:absolute;inset:0;background:#020207;transform:translateY(105%);z-index:1}
+#routeTransition.play .route-transition-wipe{animation:routeWipe 2.5s cubic-bezier(.77,0,.18,1) forwards}
+.route-transition-loader{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:transparent;z-index:2}
+.route-transition-loader img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 16px #7585ff88);animation:routeRuneSpin 1.4s linear infinite}
 #routeTransition.play .route-transition-loader{animation:routeLoader 2.5s ease forwards}
-@keyframes routeLoader{0%{opacity:0}6%,90%{opacity:1}100%{opacity:0}}
+@keyframes routeWipe{0%{transform:translateY(105%)}18%{transform:translateY(0)}72%{transform:translateY(0)}100%{transform:translateY(-105%)}}
+@keyframes routeLoader{0%,16%{opacity:0}28%,68%{opacity:1}82%,100%{opacity:0}}
 @keyframes routeRuneSpin{to{transform:rotate(360deg)}}
 
 /* Frente: solo foto cuadrada + identificador + nombre. El fondo es figu.png sin filtros. */
@@ -2863,12 +2865,12 @@ const rarityClass=r=>
 ========================= */
 
 const RARITY_WEIGHTS={
-  Oro:50,
-  Platino:24,
-  Esmeralda:13,
-  Diamante:8,
-  Arcoiris:3,
-  Pastel:2
+  Oro:58,
+  Platino:22,
+  Esmeralda:11,
+  Diamante:6,
+  Arcoiris:2,
+  Pastel:1
 };
 
 function pickWeighted(items, weightOf){
@@ -4281,12 +4283,12 @@ function playlistSetVolume(v){
    KIOSCO — sobres de variante
 ========================= */
 const VARIANT_PACKS={
-  'Oro':{img:'imagenes/variantes/oro.jpg',price:80,label:'SOBRE ORO'},
-  'Platino':{img:'imagenes/variantes/platino.jpg',price:140,label:'SOBRE PLATINO'},
-  'Esmeralda':{img:'imagenes/variantes/esmeralda.jpg',price:220,label:'SOBRE ESMERALDA'},
-  'Diamante':{img:'imagenes/variantes/diamante.jpg',price:350,label:'SOBRE DIAMANTE'},
-  'Arcoiris':{img:'imagenes/variantes/arcoiris.jpg',price:500,label:'SOBRE ARCOÍRIS'},
-  'Pastel':{img:'imagenes/variantes/pastel.jpg',price:750,label:'SOBRE PASTEL'}
+  'Oro':{img:'imagenes/variantes/oro.jpg',price:200,label:'SOBRE ORO'},
+  'Platino':{img:'imagenes/variantes/platino.jpg',price:400,label:'SOBRE PLATINO'},
+  'Esmeralda':{img:'imagenes/variantes/esmeralda.jpg',price:750,label:'SOBRE ESMERALDA'},
+  'Diamante':{img:'imagenes/variantes/diamante.jpg',price:1300,label:'SOBRE DIAMANTE'},
+  'Arcoiris':{img:'imagenes/variantes/arcoiris.jpg',price:2200,label:'SOBRE ARCOÍRIS'},
+  'Pastel':{img:'imagenes/variantes/pastel.jpg',price:3500,label:'SOBRE PASTEL'}
 };
 let kioscoOffers=[];
 let kioscoRefreshAt=0;
@@ -4305,12 +4307,12 @@ function generateKioscoOffers(){
     ...VARIANT_PACKS[r]
   }));
   kioscoRefreshAt=Date.now()+60*1000; // 1 min
-  localStorage.setItem('nexus_kiosco_offers_v3',JSON.stringify({offers:kioscoOffers,until:kioscoRefreshAt}));
+  localStorage.setItem('nexus_kiosco_offers_v4',JSON.stringify({offers:kioscoOffers,until:kioscoRefreshAt}));
 }
 
 function loadKioscoOffers(){
   try{
-    const saved=JSON.parse(localStorage.getItem('nexus_kiosco_offers_v3')||'null');
+    const saved=JSON.parse(localStorage.getItem('nexus_kiosco_offers_v4')||'null');
     if(saved && saved.until>Date.now() && Array.isArray(saved.offers) && saved.offers.length===3){
       kioscoOffers=saved.offers.map(o=>{
         const base=VARIANT_PACKS[o.rarity]||{};
